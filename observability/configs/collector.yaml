@@ -1,0 +1,61 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  bearertokenauth:
+    tokens: ${env:OTEL_INGEST_TOKENS}
+  file_storage:
+    directory: /data
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+        auth:
+          authenticator: bearertokenauth
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: observability
+          scrape_interval: 30s
+          static_configs:
+            - targets: [localhost:8888, mimir:8080, loki:3100, tempo:3200]
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 384
+    spike_limit_mib: 96
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+    send_batch_max_size: 1024
+
+exporters:
+  otlp_http/mimir:
+    endpoint: http://mimir:8080/otlp
+    sending_queue: &persistent-queue
+      storage: file_storage
+      queue_size: 1000
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+    sending_queue: *persistent-queue
+  otlp_http/tempo:
+    endpoint: http://tempo:4318
+    sending_queue: *persistent-queue
+
+service:
+  extensions: [health_check, bearertokenauth, file_storage]
+  pipelines:
+    metrics:
+      receivers: [otlp, prometheus]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/mimir]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/loki]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/tempo]

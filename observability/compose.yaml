@@ -1,0 +1,153 @@
+name: observability
+
+x-s3-environment: &s3-environment
+  S3_ENDPOINT: ${S3_ENDPOINT:?configure S3_ENDPOINT}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_INSECURE: ${S3_INSECURE:-false}
+
+services:
+  init-volumes:
+    image: alpine:3.23.0
+    user: "0:0"
+    command:
+      - sh
+      - -ec
+      - |
+        chown 10001:10001 /state/mimir /state/loki /state/tempo /state/collector
+        chown -R 472:0 /state/grafana
+        chmod u+rwx /state/grafana
+    network_mode: none
+    volumes:
+      - mimir-data:/state/mimir
+      - loki-data:/state/loki
+      - tempo-data:/state/tempo
+      - collector-data:/state/collector
+      - grafana-data:/state/grafana
+    restart: "no"
+
+  mimir:
+    image: grafana/mimir:3.2.7
+    user: "10001:10001"
+    working_dir: /data
+    command: [-config.file=/etc/mimir/config.yaml, -config.expand-env=true]
+    environment:
+      <<: *s3-environment
+      MIMIR_S3_BUCKET_LOOKUP_TYPE: ${MIMIR_S3_BUCKET_LOOKUP_TYPE:-path}
+      MIMIR_S3_BUCKET: ${MIMIR_S3_BUCKET:?configure MIMIR_S3_BUCKET}
+      MIMIR_S3_ACCESS_KEY: ${MIMIR_S3_ACCESS_KEY:?configure MIMIR_S3_ACCESS_KEY}
+      MIMIR_S3_SECRET_KEY: ${MIMIR_S3_SECRET_KEY:?configure MIMIR_S3_SECRET_KEY}
+    volumes:
+      - ./configs/mimir.yaml:/etc/mimir/config.yaml:ro
+      - mimir-data:/data
+    depends_on:
+      init-volumes:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [telemetry]
+
+  loki:
+    image: grafana/loki:3.7.11
+    user: "10001:10001"
+    command: [-config.file=/etc/loki/config.yaml, -config.expand-env=true]
+    environment:
+      <<: *s3-environment
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      LOKI_S3_BUCKET: ${LOKI_S3_BUCKET:?configure LOKI_S3_BUCKET}
+      LOKI_S3_ACCESS_KEY: ${LOKI_S3_ACCESS_KEY:?configure LOKI_S3_ACCESS_KEY}
+      LOKI_S3_SECRET_KEY: ${LOKI_S3_SECRET_KEY:?configure LOKI_S3_SECRET_KEY}
+    volumes:
+      - ./configs/loki.yaml:/etc/loki/config.yaml:ro
+      - loki-data:/data
+    depends_on:
+      init-volumes:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [telemetry]
+
+  tempo:
+    image: grafana/tempo:3.1.1
+    user: "10001:10001"
+    command: [-config.file=/etc/tempo/config.yaml, -config.expand-env=true]
+    environment:
+      <<: *s3-environment
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      TEMPO_S3_BUCKET: ${TEMPO_S3_BUCKET:?configure TEMPO_S3_BUCKET}
+      TEMPO_S3_ACCESS_KEY: ${TEMPO_S3_ACCESS_KEY:?configure TEMPO_S3_ACCESS_KEY}
+      TEMPO_S3_SECRET_KEY: ${TEMPO_S3_SECRET_KEY:?configure TEMPO_S3_SECRET_KEY}
+    volumes:
+      - ./configs/tempo.yaml:/etc/tempo/config.yaml:ro
+      - tempo-data:/var/tempo
+    depends_on:
+      init-volumes:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [telemetry]
+
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    user: "10001:10001"
+    command: [--config=/etc/otelcol/config.yaml]
+    environment:
+      OTEL_INGEST_TOKENS: ${OTEL_INGEST_TOKENS:?configure OTEL_INGEST_TOKENS}
+    volumes:
+      - ./configs/collector.yaml:/etc/otelcol/config.yaml:ro
+      - collector-data:/data
+    depends_on:
+      init-volumes:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [telemetry, proxy]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.otel.rule=Host(`${OTEL_PRIVATE_HOST:?configure OTEL_PRIVATE_HOST}`)"
+      - "traefik.http.routers.otel.entrypoints=websecure"
+      - "traefik.http.routers.otel.tls=true"
+      - "traefik.http.routers.otel.service=otel"
+      #- "traefik.http.routers.otel.middlewares=otel-vpn"
+      #- "traefik.http.middlewares.otel-vpn.ipallowlist.sourcerange=${OTEL_PRIVATE_VPN_CIDRS:?configure OTEL_PRIVATE_VPN_CIDRS}"
+      - "traefik.http.services.otel.loadbalancer.server.port=4318"
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?configure GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./configs/datasources.yaml:/etc/grafana/provisioning/datasources/fleetflow.yaml:ro
+    #ports:
+    #  - target: 3000
+    #    published: "3000"
+    #    host_ip: ${OBS_VPN_IP:?configure OBS_VPN_IP}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:3000/api/health]
+      interval: 15s
+      timeout: 3s
+      retries: 8
+    restart: unless-stopped
+    networks:
+      - telemetry
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.lab.wilgnne.dev`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.service=grafana"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+
+networks:
+  telemetry:
+  proxy:
+    external: true
+    name: proxy
+
+volumes:
+  mimir-data:
+  loki-data:
+  tempo-data:
+  collector-data:
+  grafana-data:
