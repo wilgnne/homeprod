@@ -1,0 +1,20 @@
+http:
+  routers:
+    cockpit:
+      rule: "Host(`cockpit.lab.wilgnne.dev`)"
+      entryPoints:
+        - websecure
+      service: cockpit
+      tls: {}
+
+  services:
+    cockpit:
+      loadBalancer:
+        serversTransport: cockpit-transport
+        servers:
+          - url: "https://host.docker.internal:9090"
+
+  serversTransports:
+    cockpit-transport:
+      insecureSkipVerify: true
+

@@ -1,0 +1,25 @@
+. {
+    errors
+    log
+
+    health
+    ready
+    reload 15s
+    cache 60
+
+    header {
+        response set ra
+    }
+
+    rewrite name exact conteudo.stone.com.br stone.com.br.edgekey.net
+
+    template IN A lab.wilgnne.dev {
+        answer "{{ .Name }} 60 IN A 100.104.156.97"
+    }
+
+    template IN AAAA lab.wilgnne.dev {
+        rcode NOERROR
+    }
+
+    forward . 1.1.1.1 8.8.8.8
+}

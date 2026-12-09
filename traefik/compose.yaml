@@ -1,0 +1,91 @@
+services:
+  traefik:
+    image: traefik:v3.7
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      # api
+      - "--api.dashboard=true"
+      # logs
+      - "--log.level=warning"
+      - "--accesslog=true"
+      # docker provider
+      - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
+      - "--providers.docker.network=proxy"
+      # file provider
+      - "--providers.file.filename=/etc/traefik/services.yml"
+      - "--providers.file.watch=true"
+      # entrypoints
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.http.tls=true"
+      - "--entrypoints.websecure.http.tls.certresolver=cloudflare"
+      - "--entrypoints.websecure.http.tls.domains[0].main=lab.wilgnne.dev"
+      - "--entrypoints.websecure.http.tls.domains[0].sans=*.lab.wilgnne.dev"
+      - "--entrypoints.websecure.http.tls.domains[1].main=coder.lab.wilgnne.dev"
+      - "--entrypoints.websecure.http.tls.domains[1].sans=*.coder.lab.wilgnne.dev"
+      - "--entrypoints.herdr-ssh.address=:2222/tcp"
+      - "--entrypoints.dcpssh.address=:2223/tcp"
+      # certificate resolver — cloudflare dns-01
+      - "--certificatesresolvers.cloudflare.acme.email=${ACME_EMAIL}"
+      - "--certificatesresolvers.cloudflare.acme.storage=/certs/acme.json"
+      - "--certificatesresolvers.cloudflare.acme.dnschallenge=true"
+      - "--certificatesresolvers.cloudflare.acme.dnschallenge.provider=cloudflare"
+      - "--certificatesresolvers.cloudflare.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53"
+      - "--certificatesresolvers.cloudflare.acme.dnschallenge.delaybeforecheck=10"
+    environment:
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
+    ports:
+      - 80:80
+      - 443:443
+      - "2222:2222/tcp"
+      - "2223:2223/tcp"
+    volumes:
+      - traefik_certs:/certs
+      - ./services.yml:/etc/traefik/services.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - proxy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # resolve o IP do host a partir do container
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.lab.wilgnne.dev`)"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.middlewares=auth"
+      - "traefik.http.middlewares.auth.basicauth.users=${DASHBOARD_AUTH}"
+      
+      # ── Global WebSocket middleware (reuse on any service) ───────────────
+      # Preserves the Upgrade/Connection headers that Traefik would otherwise
+      # strip as hop-by-hop, which breaks the WS handshake.
+      - "traefik.http.middlewares.wss.headers.customrequestheaders.Upgrade=websocket"
+      - "traefik.http.middlewares.wss.headers.customrequestheaders.Connection=Upgrade"
+      # Tell the backend the original request came in over HTTPS/WSS
+      - "traefik.http.middlewares.wss.headers.customrequestheaders.X-Forwarded-Proto=https"
+
+  dns:
+    image: coredns/coredns:latest
+    container_name: dns
+    restart: unless-stopped
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - ./Corefile:/Corefile:ro
+    command:
+      - -conf
+      - /Corefile
+    networks:
+      - proxy
+
+volumes:
+  traefik_certs:
+
+networks:
+  proxy:
+    external: true
+    name: proxy
