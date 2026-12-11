@@ -1,0 +1,23 @@
+# Observabilidade do host
+
+O OpenTelemetry Collector coleta métricas a cada 30 segundos na rede `telemetry` e as envia ao Mimir. O Grafana provisiona o dashboard [Homelab / Saúde do host](https://grafana.lab.wilgnne.dev/d/host-health/saude-do-host) com a fonte de dados Mimir.
+
+| Serviço | Coleta |
+| --- | --- |
+| `host-node` | CPU, RAM, swap, tempo ligado, ocupação do filesystem raiz, I/O por dispositivo e sensores de temperatura do Linux. |
+| `host-zfs` | Capacidade total, alocada e livre de cada pool importado, percentual de ocupação e estado do pool. Os valores são os de `zpool`. |
+| `host-gpu` | Utilização, VRAM total e usada, temperatura e potência das GPUs NVIDIA quando o driver expõe essas métricas. |
+
+## Implantação pelo Arcane
+
+1. Atualize o projeto `observability` no host Linux que executa os demais serviços do homelab. Em um Git Sync que recebe arquivos do repositório, habilite **Sync Files** para incluir `configs/` e `dashboards/`. Em um projeto editado no Arcane, mantenha esses diretórios ao lado de `compose.yaml`. [Git Sync do Arcane](https://getarcane.app/docs/docker/git-sync)
+2. Adicione `COMPOSE_PROFILES=zfs,nvidia` ao `.env` do projeto para habilitar os dois exportadores. O perfil `zfs` precisa de `/dev/zfs` e dos utilitários `zpool` e `zfs` instalados no host, executáveis pelo usuário `nobody`. O perfil `nvidia` usa o driver e o NVIDIA Container Toolkit do host, como o Ollama da stack. [ZFS Exporter](https://github.com/pdf/zfs_exporter/tree/v2.5.2#container) · [NVIDIA GPU Exporter](https://github.com/utkuozdemir/nvidia_gpu_exporter/blob/v2.2.0/docs/INSTALL.md)
+3. Faça o redeploy e abra **Homelab → Saúde do host** no Grafana. Aguarde algumas coletas para preencher os gráficos que calculam taxas. Os exportadores ficam na rede `telemetry`, sem portas publicadas.
+
+Em um host sem um desses dispositivos, habilite apenas o perfil aplicável. O painel **Coleta** mostra o endpoint do perfil desabilitado como **Indisponível**.
+
+Os exportadores de Linux e ZFS montam `/` em modo somente leitura com propagação `rslave`. Se o Docker indicar que `/` é uma montagem privada, confira a coluna `PROPAGATION` com `findmnt -no PROPAGATION /` no host do Docker. O exporter de ZFS usa essa propagação para acompanhar desmontagens de datasets. [ZFS Exporter](https://github.com/pdf/zfs_exporter/tree/v2.5.2#container)
+
+## Verificação
+
+No Grafana Explore, selecione **Mimir** e consulte `up{job=~"host-(node|zfs|gpu)"}`. O valor esperado é `1` para cada endpoint ativo. Se um endpoint responder e o painel correspondente estiver vazio, consulte também `zfs_scrape_collector_success{collector="pool"}` ou `nvidia_smi_last_collect_success` e confira os logs do serviço no Arcane.
