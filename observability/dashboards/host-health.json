@@ -529,12 +529,324 @@
       }
     },
     {
+      "id": 15,
+      "type": "row",
+      "title": "GPU NVIDIA",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Coleta NVIDIA",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvidia_smi_last_collect_success{job=\"host-gpu\"}",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Falhou",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "OK",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Uso por GPU",
+      "gridPos": {
+        "x": 6,
+        "y": 19,
+        "w": 18,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * nvidia_smi_utilization_gpu_ratio{job=\"host-gpu\"}",
+          "legendFormat": "{{uuid}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Utilização da GPU",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * nvidia_smi_utilization_gpu_ratio{job=\"host-gpu\"}",
+          "legendFormat": "{{uuid}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "VRAM",
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvidia_smi_memory_used_bytes{job=\"host-gpu\"}",
+          "legendFormat": "{{uuid}} · em uso",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "nvidia_smi_memory_total_bytes{job=\"host-gpu\"}",
+          "legendFormat": "{{uuid}} · total",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Temperatura da GPU",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvidia_smi_temperature_gpu{job=\"host-gpu\"}",
+          "legendFormat": "{{uuid}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Consumo da GPU",
+      "gridPos": {
+        "x": 12,
+        "y": 30,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Disponível nas GPUs que reportam potência.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvidia_smi_power_draw_watts{job=\"host-gpu\"}",
+          "legendFormat": "{{uuid}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "id": 10,
       "type": "row",
       "title": "Pools ZFS",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 38,
         "w": 24,
         "h": 1
       },
@@ -547,7 +859,7 @@
       "title": "Coleta ZFS",
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 39,
         "w": 6,
         "h": 4
       },
@@ -607,7 +919,7 @@
       "title": "Estado dos pools",
       "gridPos": {
         "x": 6,
-        "y": 19,
+        "y": 39,
         "w": 18,
         "h": 4
       },
@@ -692,7 +1004,7 @@
       "title": "Ocupação por pool",
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 43,
         "w": 10,
         "h": 7
       },
@@ -740,7 +1052,7 @@
       "title": "Capacidade por pool",
       "gridPos": {
         "x": 10,
-        "y": 23,
+        "y": 43,
         "w": 14,
         "h": 7
       },
@@ -802,7 +1114,7 @@
       "title": "Erros de dados conhecidos",
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 50,
         "w": 8,
         "h": 4
       },
@@ -846,7 +1158,7 @@
       "title": "Estado por vdev",
       "gridPos": {
         "x": 8,
-        "y": 30,
+        "y": 50,
         "w": 16,
         "h": 4
       },
@@ -889,7 +1201,7 @@
       "title": "Erros de leitura, escrita e checksum por vdev",
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 54,
         "w": 24,
         "h": 7
       },
@@ -937,7 +1249,7 @@
       "title": "Estado de scrub ou resilver",
       "gridPos": {
         "x": 0,
-        "y": 41,
+        "y": 61,
         "w": 8,
         "h": 4
       },
@@ -980,7 +1292,7 @@
       "title": "Erros da última verificação",
       "gridPos": {
         "x": 8,
-        "y": 41,
+        "y": 61,
         "w": 8,
         "h": 4
       },
@@ -1023,7 +1335,7 @@
       "title": "Verificação concluída há",
       "gridPos": {
         "x": 16,
-        "y": 41,
+        "y": 61,
         "w": 8,
         "h": 4
       },
@@ -1067,7 +1379,7 @@
       "title": "SMART dos discos",
       "gridPos": {
         "x": 0,
-        "y": 45,
+        "y": 65,
         "w": 24,
         "h": 1
       },
@@ -1080,7 +1392,7 @@
       "title": "Estado geral SMART",
       "gridPos": {
         "x": 0,
-        "y": 46,
+        "y": 66,
         "w": 12,
         "h": 5
       },
@@ -1141,7 +1453,7 @@
       "title": "Histórico de erros SMART",
       "gridPos": {
         "x": 12,
-        "y": 46,
+        "y": 66,
         "w": 12,
         "h": 5
       },
@@ -1212,7 +1524,7 @@
       "title": "Temperatura dos discos",
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 71,
         "w": 12,
         "h": 7
       },
@@ -1259,7 +1571,7 @@
       "title": "Setores realocados, pendentes ou incorrigíveis",
       "gridPos": {
         "x": 12,
-        "y": 51,
+        "y": 71,
         "w": 12,
         "h": 7
       },
@@ -1321,7 +1633,7 @@
       "title": "Vida útil consumida do NVMe",
       "gridPos": {
         "x": 0,
-        "y": 58,
+        "y": 78,
         "w": 12,
         "h": 7
       },
@@ -1368,7 +1680,7 @@
       "title": "Erros de mídia do NVMe",
       "gridPos": {
         "x": 12,
-        "y": 58,
+        "y": 78,
         "w": 12,
         "h": 7
       },
@@ -1407,318 +1719,6 @@
           }
         },
         "overrides": []
-      }
-    },
-    {
-      "id": 15,
-      "type": "row",
-      "title": "GPU NVIDIA",
-      "gridPos": {
-        "x": 0,
-        "y": 65,
-        "w": 24,
-        "h": 1
-      },
-      "collapsed": false,
-      "panels": []
-    },
-    {
-      "id": 16,
-      "type": "stat",
-      "title": "Coleta NVIDIA",
-      "gridPos": {
-        "x": 0,
-        "y": 66,
-        "w": 6,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "nvidia_smi_last_collect_success{job=\"host-gpu\"}",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "noValue": "Sem dados",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "Falhou",
-                  "color": "red",
-                  "index": 0
-                },
-                "1": {
-                  "text": "OK",
-                  "color": "green",
-                  "index": 1
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      }
-    },
-    {
-      "id": 17,
-      "type": "stat",
-      "title": "Uso por GPU",
-      "gridPos": {
-        "x": 6,
-        "y": 66,
-        "w": 18,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100 * nvidia_smi_utilization_gpu_ratio{job=\"host-gpu\"}",
-          "legendFormat": "{{uuid}}",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value_and_name"
-      }
-    },
-    {
-      "id": 18,
-      "type": "timeseries",
-      "title": "Utilização da GPU",
-      "gridPos": {
-        "x": 0,
-        "y": 70,
-        "w": 12,
-        "h": 7
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100 * nvidia_smi_utilization_gpu_ratio{job=\"host-gpu\"}",
-          "legendFormat": "{{uuid}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "min": 0,
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never",
-            "spanNulls": false
-          },
-          "max": 100
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 19,
-      "type": "timeseries",
-      "title": "VRAM",
-      "gridPos": {
-        "x": 12,
-        "y": 70,
-        "w": 12,
-        "h": 7
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "nvidia_smi_memory_used_bytes{job=\"host-gpu\"}",
-          "legendFormat": "{{uuid}} · em uso",
-          "instant": false,
-          "range": true
-        },
-        {
-          "refId": "B",
-          "expr": "nvidia_smi_memory_total_bytes{job=\"host-gpu\"}",
-          "legendFormat": "{{uuid}} · total",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "min": 0,
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 20,
-      "type": "timeseries",
-      "title": "Temperatura da GPU",
-      "gridPos": {
-        "x": 0,
-        "y": 77,
-        "w": 12,
-        "h": 7
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "nvidia_smi_temperature_gpu{job=\"host-gpu\"}",
-          "legendFormat": "{{uuid}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "celsius",
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 21,
-      "type": "timeseries",
-      "title": "Consumo da GPU",
-      "gridPos": {
-        "x": 12,
-        "y": 77,
-        "w": 12,
-        "h": 7
-      },
-      "description": "Disponível nas GPUs que reportam potência.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "nvidia_smi_power_draw_watts{job=\"host-gpu\"}",
-          "legendFormat": "{{uuid}}",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "watt",
-          "min": 0,
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never",
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
       }
     }
   ]
