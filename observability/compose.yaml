@@ -108,6 +108,66 @@ services:
       #- "traefik.http.middlewares.otel-vpn.ipallowlist.sourcerange=${OTEL_PRIVATE_VPN_CIDRS:?configure OTEL_PRIVATE_VPN_CIDRS}"
       - "traefik.http.services.otel.loadbalancer.server.port=4318"
 
+  host-node:
+    image: quay.io/prometheus/node-exporter:v1.13.1
+    command:
+      - --path.rootfs=/host
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.diskstats
+      - --collector.filesystem
+      - --collector.filesystem.mount-points-include=^/$$
+      - --collector.filesystem.fs-types-exclude=^$$
+      - --collector.hwmon
+      - --collector.meminfo
+      - --collector.stat
+      - --collector.time
+    volumes:
+      - /:/host:ro,rslave
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    networks: [telemetry]
+
+  host-zfs:
+    image: ghcr.io/pdf/zfs_exporter:v2.5.2
+    profiles: [zfs]
+    command:
+      - --no-collector.dataset-filesystem
+      - --no-collector.dataset-volume
+      - --properties.pool=allocated,free,health,size
+    devices:
+      - /dev/zfs:/dev/zfs:rw
+    volumes:
+      - /:/host:ro,rslave
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [SYS_CHROOT, SETUID, SETGID]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    networks: [telemetry]
+
+  host-gpu:
+    image: ghcr.io/utkuozdemir/nvidia_gpu_exporter:2.2.0
+    profiles: [nvidia]
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    networks: [telemetry]
+
   grafana:
     image: grafana/grafana:13.4.0
     environment:
@@ -118,6 +178,8 @@ services:
     volumes:
       - grafana-data:/var/lib/grafana
       - ./configs/datasources.yaml:/etc/grafana/provisioning/datasources/fleetflow.yaml:ro
+      - ./configs/dashboards.yaml:/etc/grafana/provisioning/dashboards/host.yaml:ro
+      - ./dashboards:/etc/grafana/dashboards:ro
     #ports:
     #  - target: 3000
     #    published: "3000"

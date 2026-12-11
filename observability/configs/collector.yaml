@@ -20,6 +20,19 @@ receivers:
           scrape_interval: 30s
           static_configs:
             - targets: [localhost:8888, mimir:8080, loki:3100, tempo:3200]
+        - job_name: host-node
+          scrape_interval: 30s
+          static_configs:
+            - targets: [host-node:9100]
+        - job_name: host-zfs
+          scrape_interval: 30s
+          static_configs:
+            - targets: [host-zfs:9134]
+        - job_name: host-gpu
+          scrape_interval: 30s
+          scrape_timeout: 15s
+          static_configs:
+            - targets: [host-gpu:9835]
 
 processors:
   memory_limiter:
