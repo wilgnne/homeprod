@@ -45,6 +45,13 @@ services:
 
   model-download:
     image: python:3.12-slim
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    blkio_config:
+      device_write_bps:
+        - path: /dev/nvme0n1
+          rate: 100mb
     restart: "on-failure:3"
     init: true
     environment:
