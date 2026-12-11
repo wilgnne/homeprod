@@ -381,8 +381,8 @@
         },
         {
           "refId": "B",
-          "expr": "node_memory_MemAvailable_bytes{job=\"host-node\"}",
-          "legendFormat": "RAM disponível",
+          "expr": "node_memory_MemTotal_bytes{job=\"host-node\"}",
+          "legendFormat": "RAM total",
           "instant": false,
           "range": true
         },
@@ -390,6 +390,13 @@
           "refId": "C",
           "expr": "node_memory_SwapTotal_bytes{job=\"host-node\"} - node_memory_SwapFree_bytes{job=\"host-node\"}",
           "legendFormat": "Swap em uso",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "D",
+          "expr": "node_memory_SwapTotal_bytes{job=\"host-node\"}",
+          "legendFormat": "Swap total",
           "instant": false,
           "range": true
         }
