@@ -19,7 +19,7 @@ receivers:
         - job_name: observability
           scrape_interval: 30s
           static_configs:
-            - targets: [localhost:8888, mimir:8080, loki:3100, tempo:3200]
+            - targets: [mimir:8080, loki:3100, tempo:3200]
         - job_name: host-node
           scrape_interval: 30s
           static_configs:
@@ -45,6 +45,10 @@ receivers:
             - source_labels: [__name__]
               regex: 'up|smartctl_device_(smart_status|smartctl_exit_status|temperature|attribute|percentage_used|media_errors|critical_warning)'
               action: keep
+        - job_name: docker
+          scrape_interval: 30s
+          static_configs:
+            - targets: [cadvisor:8080]
 
 processors:
   memory_limiter:

@@ -209,6 +209,19 @@ services:
     restart: unless-stopped
     networks: [telemetry]
 
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    command:
+      - --docker_only=true
+    volumes:
+      - /rootfs:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    restart: unless-stopped
+    networks: [telemetry]
+
   grafana:
     image: grafana/grafana:13.4.0
     environment:
