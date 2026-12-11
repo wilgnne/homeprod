@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "alias": "qwen4-35b-a3b",
+      "gpu": 0,
+      "kv": "int8",
+      "kv-resident": 20480,
+      "max-context": 475136,
+      "max-running": 2,
+      "vision": "dynamic",
+      "idle-unload": 600,
+      "fit-max-tokens": true,
+      "ple-io": "direct",
+      "ple-inflight": 32,
+      "drafter": "mtp",
+      "spec": 8
+    },
+    {
+      "model": "/models/Inkling-2-Mini-NVFP4-MX8.basalt",
+      "alias": "inkling-2-mini",
+      "gpu": 0,
+      "kv": "int8",
+      "max-context": 8192,
+      "max-running": 1,
+      "vision": "dynamic",
+      "idle-unload": 600
+    }
+  ],
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "allowed-host": [
+      "basalt.lab.wilgnne.dev"
+    ],
+    "lazy": true,
+    "request-lines": true
+  }
+}

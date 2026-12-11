@@ -1,0 +1,112 @@
+services:
+  basalt:
+    image: homeprod/basalt:0.7.3-cuda13
+    build:
+      context: .
+    depends_on:
+      model-download:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    init: true
+    cpus: 8
+    mem_limit: 28g
+    memswap_limit: 28g
+    blkio_config:
+      device_read_bps:
+        - path: /dev/nvme0n1
+          rate: 350mb
+    gpus:
+      - driver: nvidia
+        device_ids: ["0"]
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - weights:/models:ro
+    configs:
+      - source: basalt-config
+        target: /etc/basalt.json
+    secrets:
+      - basalt-api-key
+    command: ["bin/basalt", "serve", "--config", "/etc/basalt.json", "--api-key-file", "/run/secrets/basalt-api-key"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 4
+      start_period: 1m
+    networks: [proxy, console]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.basalt.rule=Host(`basalt.lab.wilgnne.dev`) && PathPrefix(`/v1/`)"
+      - "traefik.http.routers.basalt.entrypoints=websecure"
+      - "traefik.http.routers.basalt.tls=true"
+      - "traefik.http.services.basalt.loadbalancer.server.port=8080"
+      - "traefik.docker.network=proxy"
+
+  model-download:
+    image: python:3.12-slim
+    restart: "on-failure:3"
+    init: true
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - weights:/models
+    configs:
+      - source: download-script
+        target: /opt/download-models.py
+      - source: model-list
+        target: /etc/models.json
+    command: ["sh", "-ec", "pip install --no-cache-dir huggingface_hub==1.2.4 && exec python /opt/download-models.py"]
+
+  console:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    depends_on:
+      basalt:
+        condition: service_healthy
+    networks: [proxy, console]
+    secrets: [basalt-api-key]
+    configs:
+      - source: console-config
+        target: /etc/nginx/console.conf.template
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        key=$$(cat /run/secrets/basalt-api-key)
+        case "$$key" in ""|*[!0-9a-f]*) exit 1;; esac
+        umask 077
+        sed "s/BASALT_AUTH_TOKEN/$$key/g" /etc/nginx/console.conf.template > /etc/nginx/conf.d/default.conf
+        exec nginx -g 'daemon off;'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.basalt-web.rule=Host(`basalt.lab.wilgnne.dev`)"
+      - "traefik.http.routers.basalt-web.priority=1"
+      - "traefik.http.routers.basalt-web.entrypoints=websecure"
+      - "traefik.http.routers.basalt-web.tls=true"
+      - "traefik.http.routers.basalt-web.service=basalt-web"
+      - "traefik.http.services.basalt-web.loadbalancer.server.port=8080"
+      - "traefik.docker.network=proxy"
+
+configs:
+  console-config:
+    file: ./console.conf
+  basalt-config:
+    file: ./basalt.json
+  download-script:
+    file: ./download-models.py
+  model-list:
+    file: ./models.json
+
+secrets:
+  basalt-api-key:
+    environment: BASALT_API_KEY
+
+networks:
+  console:
+    internal: true
+  proxy:
+    external: true
+
+volumes:
+  weights:
