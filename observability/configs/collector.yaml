@@ -33,6 +33,18 @@ receivers:
           scrape_timeout: 15s
           static_configs:
             - targets: [host-gpu:9835]
+        - job_name: host-zpool-health
+          scrape_interval: 30s
+          static_configs:
+            - targets: [host-zpool-health:9135]
+        - job_name: host-smart
+          scrape_interval: 30s
+          static_configs:
+            - targets: [host-smart:9633]
+          metric_relabel_configs:
+            - source_labels: [__name__]
+              regex: 'up|smartctl_device_(smart_status|smartctl_exit_status|temperature|attribute|percentage_used|media_errors|critical_warning)'
+              action: keep
 
 processors:
   memory_limiter:

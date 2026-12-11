@@ -24,7 +24,7 @@
         "w": 8,
         "h": 4
       },
-      "description": "Disponibilidade dos endpoints. ZFS e GPU exigem seus respectivos perfis do Compose.",
+      "description": "Disponibilidade dos endpoints. ZFS, NVIDIA e SMART exigem os perfis correspondentes.",
       "datasource": {
         "type": "prometheus",
         "uid": "mimir"
@@ -32,7 +32,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "up{job=~\"host-(node|zfs|gpu)\"}",
+          "expr": "up{job=~\"host-(node|zfs|gpu|zpool-health|smart)\"}",
           "legendFormat": "{{job}}",
           "instant": true,
           "range": false
@@ -797,12 +797,625 @@
       }
     },
     {
+      "id": 22,
+      "type": "stat",
+      "title": "Erros de dados conhecidos",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Um pool ONLINE também pode ter erros de dados registrados.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "homelab_zfs_pool_data_errors{job=\"host-zpool-health\"}",
+          "legendFormat": "{{pool}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "Estado por vdev",
+      "gridPos": {
+        "x": 8,
+        "y": 30,
+        "w": 16,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "homelab_zfs_vdev_state{job=\"host-zpool-health\"}",
+          "legendFormat": "{{pool}} · {{vdev}} · {{state}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Erros de leitura, escrita e checksum por vdev",
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 7
+      },
+      "description": "Contagens reportadas pelo ZFS. Podem voltar a zero após zpool clear.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "homelab_zfs_vdev_errors{job=\"host-zpool-health\"}",
+          "legendFormat": "{{pool}} · {{vdev}} · {{kind}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "Estado de scrub ou resilver",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "homelab_zfs_scan_state{job=\"host-zpool-health\"}",
+          "legendFormat": "{{pool}} · {{scan}} · {{state}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "Erros da última verificação",
+      "gridPos": {
+        "x": 8,
+        "y": 41,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "homelab_zfs_scan_errors{job=\"host-zpool-health\"}",
+          "legendFormat": "{{pool}} · {{scan}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "Verificação concluída há",
+      "gridPos": {
+        "x": 16,
+        "y": 41,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Tempo desde o fim do último scrub ou resilver reportado, quando já concluído.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - homelab_zfs_scan_end_timestamp_seconds{job=\"host-zpool-health\"}",
+          "legendFormat": "{{pool}} · {{scan}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 28,
+      "type": "row",
+      "title": "SMART dos discos",
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "Estado geral SMART",
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 12,
+        "h": 5
+      },
+      "description": "Resultado geral informado pelo disco. Consulte também os atributos e o log de erros.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_smart_status{job=\"host-smart\"}",
+          "legendFormat": "{{device}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Falhou",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "OK",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 30,
+      "type": "stat",
+      "title": "Histórico de erros SMART",
+      "gridPos": {
+        "x": 12,
+        "y": 46,
+        "w": 12,
+        "h": 5
+      },
+      "description": "Bits 5 e 6 do código do smartctl, referentes ao histórico de atributos e ao log de erros.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "floor(smartctl_device_smartctl_exit_status{job=\"host-smart\"} / 32) % 4",
+          "legendFormat": "{{device}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Sem registro",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Atributo abaixo do limite no passado",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Log de erros com registros",
+                  "color": "orange",
+                  "index": 2
+                },
+                "3": {
+                  "text": "Limite e log de erros",
+                  "color": "orange",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Temperatura dos discos",
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_temperature{job=\"host-smart\",temperature_type=\"current\"}",
+          "legendFormat": "{{device}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "Sem dados",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "Setores realocados, pendentes ou incorrigíveis",
+      "gridPos": {
+        "x": 12,
+        "y": 51,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Atributos ATA 5, 197 e 198, quando reportados pelo disco.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_attribute{job=\"host-smart\",attribute_value_type=\"raw\",attribute_id=\"5\"}",
+          "legendFormat": "{{device}} · realocados",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "smartctl_device_attribute{job=\"host-smart\",attribute_value_type=\"raw\",attribute_id=\"197\"}",
+          "legendFormat": "{{device}} · pendentes",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "smartctl_device_attribute{job=\"host-smart\",attribute_value_type=\"raw\",attribute_id=\"198\"}",
+          "legendFormat": "{{device}} · incorrigíveis",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Vida útil consumida do NVMe",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_percentage_used{job=\"host-smart\"}",
+          "legendFormat": "{{device}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Sem dados",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 34,
+      "type": "timeseries",
+      "title": "Erros de mídia do NVMe",
+      "gridPos": {
+        "x": 12,
+        "y": 58,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_media_errors{job=\"host-smart\"}",
+          "legendFormat": "{{device}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Sem dados",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
       "id": 15,
       "type": "row",
       "title": "GPU NVIDIA",
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 65,
         "w": 24,
         "h": 1
       },
@@ -815,7 +1428,7 @@
       "title": "Coleta NVIDIA",
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 66,
         "w": 6,
         "h": 4
       },
@@ -875,7 +1488,7 @@
       "title": "Uso por GPU",
       "gridPos": {
         "x": 6,
-        "y": 31,
+        "y": 66,
         "w": 18,
         "h": 4
       },
@@ -918,7 +1531,7 @@
       "title": "Utilização da GPU",
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 70,
         "w": 12,
         "h": 7
       },
@@ -966,7 +1579,7 @@
       "title": "VRAM",
       "gridPos": {
         "x": 12,
-        "y": 35,
+        "y": 70,
         "w": 12,
         "h": 7
       },
@@ -1020,7 +1633,7 @@
       "title": "Temperatura da GPU",
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 77,
         "w": 12,
         "h": 7
       },
@@ -1066,7 +1679,7 @@
       "title": "Consumo da GPU",
       "gridPos": {
         "x": 12,
-        "y": 42,
+        "y": 77,
         "w": 12,
         "h": 7
       },

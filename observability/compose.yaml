@@ -168,6 +168,47 @@ services:
     restart: unless-stopped
     networks: [telemetry]
 
+  host-zpool-health:
+    image: python:3.14.11-alpine
+    profiles: [zfs]
+    command: [python, -B, /probe/zpool-health.py]
+    devices:
+      - /dev/zfs:/dev/zfs:rw
+    volumes:
+      - /:/host:ro,rslave
+      - ./configs/zpool-health.py:/probe/zpool-health.py:ro
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [SYS_CHROOT, SETUID, SETGID]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    networks: [telemetry]
+
+  host-smart:
+    image: prometheuscommunity/smartctl-exporter:v0.15.0
+    profiles: [smart]
+    user: "0:0"
+    command:
+      - --smartctl.interval=2m
+      - --smartctl.powermode-check=standby
+      - --smartctl.device=/dev/sda
+      - --smartctl.device=/dev/sdb
+      - --smartctl.device=/dev/sdc
+      - --smartctl.device=/dev/sdd
+      - --smartctl.device=/dev/nvme0
+    devices:
+      - /dev/sda:/dev/sda:r
+      - /dev/sdb:/dev/sdb:r
+      - /dev/sdc:/dev/sdc:r
+      - /dev/sdd:/dev/sdd:r
+      - /dev/nvme0:/dev/nvme0:r
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [SYS_RAWIO, SYS_ADMIN]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    networks: [telemetry]
+
   grafana:
     image: grafana/grafana:13.4.0
     environment:
