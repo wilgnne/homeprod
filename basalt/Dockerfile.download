@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+
+WORKDIR /opt/model-download
+
+RUN python -m pip install --no-cache-dir huggingface_hub==1.2.4 hf-xet==1.8.2
+
+COPY download-models.py .
+
+ENV PYTHONUNBUFFERED=1
+
+ENTRYPOINT ["python", "/opt/model-download/download-models.py"]

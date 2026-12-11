@@ -1,6 +1,6 @@
 services:
   basalt:
-    image: homeprod/basalt:0.7.3-cuda13
+    image: homeprod/basalt:0.7.3-cuda13-r1
     build:
       context: .
     depends_on:
@@ -27,9 +27,26 @@ services:
         target: /etc/basalt.json
     secrets:
       - basalt-api-key
-    command: ["bin/basalt", "serve", "--config", "/etc/basalt.json", "--api-key-file", "/run/secrets/basalt-api-key"]
+    command:
+      - serve
+      - --config
+      - /etc/basalt.json
+      - --api-key-file
+      - /run/secrets/basalt-api-key
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8080/health"]
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - --show-error
+        - --max-time
+        - "4"
+        - --output
+        - /dev/null
+        - --header
+        - "Host: basalt.lab.wilgnne.dev"
+        - http://127.0.0.1:8080/health
       interval: 30s
       timeout: 5s
       retries: 4
@@ -44,7 +61,10 @@ services:
       - "traefik.docker.network=proxy"
 
   model-download:
-    image: python:3.12-slim
+    image: homeprod/basalt-model-download:1
+    build:
+      context: .
+      dockerfile: Dockerfile.download
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
@@ -59,11 +79,8 @@ services:
     volumes:
       - weights:/models
     configs:
-      - source: download-script
-        target: /opt/download-models.py
       - source: model-list
         target: /etc/models.json
-    command: ["sh", "-ec", "pip install --no-cache-dir huggingface_hub==1.2.4 && exec python /opt/download-models.py"]
 
   console:
     image: nginx:1.28-alpine
@@ -100,8 +117,6 @@ configs:
     file: ./console.conf
   basalt-config:
     file: ./basalt.json
-  download-script:
-    file: ./download-models.py
   model-list:
     file: ./models.json
 
