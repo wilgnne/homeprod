@@ -8,6 +8,8 @@ x-s3-environment: &s3-environment
 services:
   init-volumes:
     image: alpine:3.23.0
+    cpus: 0.25
+    mem_limit: 64m
     user: "0:0"
     command:
       - sh
@@ -27,6 +29,8 @@ services:
 
   mimir:
     image: grafana/mimir:3.2.7
+    cpus: 2.0
+    mem_limit: 2g
     user: "10001:10001"
     working_dir: /data
     command: [-config.file=/etc/mimir/config.yaml, -config.expand-env=true]
@@ -47,6 +51,8 @@ services:
 
   loki:
     image: grafana/loki:3.7.11
+    cpus: 1.0
+    mem_limit: 1g
     user: "10001:10001"
     command: [-config.file=/etc/loki/config.yaml, -config.expand-env=true]
     environment:
@@ -66,6 +72,8 @@ services:
 
   tempo:
     image: grafana/tempo:3.1.1
+    cpus: 1.0
+    mem_limit: 1g
     user: "10001:10001"
     command: [-config.file=/etc/tempo/config.yaml, -config.expand-env=true]
     environment:
@@ -85,6 +93,8 @@ services:
 
   collector:
     image: otel/opentelemetry-collector-contrib:0.166.0
+    cpus: 1.0
+    mem_limit: 512m
     user: "10001:10001"
     command: [--config=/etc/otelcol/config.yaml]
     environment:
@@ -110,6 +120,8 @@ services:
 
   host-node:
     image: quay.io/prometheus/node-exporter:v1.13.1
+    cpus: 0.25
+    mem_limit: 128m
     command:
       - --path.rootfs=/host
       - --path.procfs=/host/proc
@@ -134,6 +146,8 @@ services:
 
   host-zfs:
     image: ghcr.io/pdf/zfs_exporter:v2.5.2
+    cpus: 0.25
+    mem_limit: 128m
     profiles: [zfs]
     command:
       - --no-collector.dataset-filesystem
@@ -152,6 +166,8 @@ services:
 
   host-gpu:
     image: ghcr.io/utkuozdemir/nvidia_gpu_exporter:2.2.0
+    cpus: 0.25
+    mem_limit: 128m
     profiles: [nvidia]
     environment:
       NVIDIA_DRIVER_CAPABILITIES: utility
@@ -170,6 +186,8 @@ services:
 
   host-zpool-health:
     image: python:3.14.11-alpine
+    cpus: 0.25
+    mem_limit: 128m
     profiles: [zfs]
     command: [python, -B, /probe/zpool-health.py]
     devices:
@@ -186,6 +204,8 @@ services:
 
   host-smart:
     image: prometheuscommunity/smartctl-exporter:v0.15.0
+    cpus: 0.25
+    mem_limit: 128m
     profiles: [smart]
     user: "0:0"
     command:
@@ -211,6 +231,8 @@ services:
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.55.1
+    cpus: 0.50
+    mem_limit: 256m
     command:
       - --docker_only=true
     volumes:
@@ -224,6 +246,8 @@ services:
 
   grafana:
     image: grafana/grafana:13.4.0
+    cpus: 1.0
+    mem_limit: 512m
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?configure GRAFANA_ADMIN_PASSWORD}
       GF_AUTH_ANONYMOUS_ENABLED: "false"

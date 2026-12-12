@@ -5,10 +5,13 @@ O OpenTelemetry Collector coleta métricas a cada 30 segundos na rede `telemetry
 | Serviço | Coleta |
 | --- | --- |
 | `host-node` | CPU, RAM, swap, tempo ligado, ocupação do filesystem raiz, I/O por dispositivo e sensores de temperatura do Linux. |
+| `cadvisor` (job `docker`) | CPU em núcleos e memória em uso (working set) por container Docker. |
 | `host-zfs` | Capacidade total, alocada e livre de cada pool importado, percentual de ocupação e estado do pool. Os valores são os de `zpool`. |
 | `host-zpool-health` | Estado e erros por vdev, erros de dados por pool e resultado do scrub ou resilver. Usa o JSON do OpenZFS 2.3 ou posterior. |
 | `host-smart` | Estado SMART, registros de erros, temperatura, setores problemáticos em discos ATA e desgaste e erros de mídia em NVMe. |
 | `host-gpu` | Utilização, VRAM total e usada, temperatura e potência das GPUs NVIDIA quando o driver expõe essas métricas. |
+
+O dashboard abre com um resumo do host. A seção **Containers Docker** mostra os dez maiores consumidores de CPU e RAM. Use o filtro **Container** para comparar serviços específicos. A seção **GPU NVIDIA** acompanha utilização, VRAM, temperatura e potência. Abaixo de **Uso de disco**, expanda as seções de ZFS e SMART para investigar a saúde do armazenamento.
 
 ## Implantação pelo Arcane
 
@@ -22,4 +25,4 @@ Os exportadores de Linux e ZFS montam `/` em modo somente leitura com propagaç�
 
 ## Verificação
 
-No Grafana Explore, selecione **Mimir** e consulte `up{job=~"host-(node|zfs|gpu|zpool-health|smart)"}`. O valor esperado é `1` para cada endpoint ativo. Para confirmar a leitura dos discos e pools, consulte `smartctl_device_smart_status`, `homelab_zfs_vdev_state` e `zfs_scrape_collector_success{collector="pool"}`. Se faltarem dados, confira os logs do serviço no Arcane.
+No Grafana Explore, selecione **Mimir** e consulte `up{job=~"docker|host-(node|zfs|gpu|zpool-health|smart)"}`. O valor esperado é `1` para cada endpoint ativo. Se o cAdvisor estiver saudável e o job `docker` estiver ausente após uma atualização de `configs/collector.yaml`, reinicie o serviço `collector` para recarregar a configuração. Para confirmar a leitura dos discos e pools, consulte `smartctl_device_smart_status`, `homelab_zfs_vdev_state` e `zfs_scrape_collector_success{collector="pool"}`. Se faltarem dados, confira os logs do serviço no Arcane.
