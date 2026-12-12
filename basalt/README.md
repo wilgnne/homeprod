@@ -8,7 +8,7 @@ O worker `model-download` baixa os arquivos de `models.json` do Hugging Face par
 
 Para adicionar um pack, registre o repositório, arquivo e revisão em `models.json` e adicione o caminho em `basalt.json`. Configure `HF_TOKEN` no ambiente do projeto se algum repositório exigir autenticação.
 
-O Inkling está disponível pelo ID `inkling-2-mini`, com contexto total inicial de 8.192 tokens e uma geração simultânea. O pack NVFP4-MX8 suporta texto e imagens.
+O Inkling está disponível pelo ID `inkling-2-mini`, com contexto total de 475.136 tokens e até duas gerações simultâneas. O pack NVFP4-MX8 suporta texto e imagens.
 
 ## Configuração do harness
 
