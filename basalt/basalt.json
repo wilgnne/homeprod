@@ -13,7 +13,7 @@
       "idle-unload": 600,
       "fit-max-tokens": true,
       "ple-io": "direct",
-      "ple-inflight": 32,
+      "ple-inflight": 256,
       "drafter": "mtp",
       "spec": 8
     },
