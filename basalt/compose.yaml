@@ -9,8 +9,8 @@ services:
     restart: unless-stopped
     init: true
     cpus: 8
-    mem_limit: 28g
-    memswap_limit: 28g
+    mem_limit: 24g
+    memswap_limit: 32g
     blkio_config:
       device_read_bps:
         - path: /dev/nvme0n1
