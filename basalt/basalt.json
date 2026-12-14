@@ -8,7 +8,7 @@
       "kv": "int8",
       "kv-resident": 20480,
       "max-context": 475136,
-      "max-running": 2,
+      "max-running": 1,
       "vision": "dynamic",
       "idle-unload": 600,
       "fit-max-tokens": true,
@@ -23,7 +23,7 @@
       "gpu": 0,
       "kv": "int8",
       "max-context": 475136,
-      "max-running": 2,
+      "max-running": 1,
       "vision": "dynamic",
       "idle-unload": 600
     }
