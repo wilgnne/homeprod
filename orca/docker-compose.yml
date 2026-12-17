@@ -1,5 +1,6 @@
 services:
   orca-server:
+    hostname: orca-server
     image: homeprod/orca:${ORCA_VARIANT:-orcad}-1.4.312
     shm_size: 1gb
     build:
