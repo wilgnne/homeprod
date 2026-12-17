@@ -1,17 +1,17 @@
 services:
   orca-server:
+    image: homeprod/orca:${ORCA_VARIANT:-orcad}-1.4.312
+    shm_size: 1gb
     build:
+      target: ${ORCA_VARIANT:-orcad}
       context: .
       dockerfile: Dockerfile
       args:
-        ORCA_VERSION: v1.4.253
+        ORCA_VERSION: v1.4.312
     restart: unless-stopped
     init: true
-    shm_size: "1gb"
-    command: serve --port 6768 --pairing-address ${ORCA_PAIRING_ADDRESS} ${ORCA_SERVE_ARGS:-}
+    command: serve --bind 0.0.0.0 --port 6768 --pairing-address ${ORCA_PAIRING_ADDRESS:-https://orca.lab.wilgnne.dev} ${ORCA_SERVE_ARGS:-}
     environment:
-      # SSH target-management APIs require the Electron runtime.
-      ORCA_SERVE_RUNTIME: electron
       CODEX_VERSION: ${CODEX_VERSION:-latest}
       GIT_USER_NAME: ${GIT_USER_NAME:-}
       GIT_USER_EMAIL: ${GIT_USER_EMAIL:-}

@@ -1,44 +1,51 @@
 # Orca com Coder CLI
 
-A imagem instala o Coder CLI pelo instalador oficial, em modo `standalone`
-(`/usr/local/bin/coder`). Os ambientes de desenvolvimento ficam no servidor
-Coder; o container do Orca atua como cliente.
+## Escolher a imagem
 
-Para construir e iniciar, configure `.env` a partir de `.env.example` e execute
-neste diretório:
+Configure o arquivo `.env` a partir de `.env.example` e selecione uma variante.
+
+| ORCA_VARIANT | Uso |
+| --- | --- |
+| orcad | Padrão. Servidor headless sem cadastro nativo de hosts SSH. |
+| electron | AppImage em modo servidor com Xvfb para gestão de hosts SSH pelo Desktop. |
+
+As duas imagens incluem Coder CLI, GitHub CLI e o instalador do Codex. A rede externa `proxy` precisa existir. Para aplicar a escolha, execute nesta pasta
 
 ```bash
-docker compose up -d --build
+docker compose build orca-server
+docker compose up -d --no-build orca-server
+docker compose exec --user orca orca-server sudo -n id -u
 ```
+
+O último comando deve imprimir 0. Trocar de variante recria o container e interrompe processos ativos. Use somente uma variante por vez com os volumes compartilhados.
+
+## Desenvolvimento
+
+Abra um terminal com `docker compose exec --user orca orca-server bash`. O Orca Server executa como `orca`, que pode instalar dependências com `sudo` sem senha nas duas variantes.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ffmpeg
+```
+
+O usuário orca e qualquer agente que execute como ele têm sudo sem senha em todo o container, inclusive acesso às credenciais compartilhadas. Use somente com projetos confiáveis. As worktrees locais compartilham as instalações. Pacotes instalados com apt sobrevivem ao restart, mas se perdem na recriação. Inclua dependências permanentes no estágio common do Dockerfile ou instale ferramentas locais em ~/.local.
 
 ## Runtime e APIs SSH
 
-O Compose fixa o Orca em `v1.4.253`. As APIs `ssh.listEditableTargets`,
-`ssh.addTarget`, `ssh.updateTarget`, `ssh.removeTarget` e `repo.addRemote`
-já existem na tag `v1.4.228` e são mencionadas nas notas de `v1.4.229`.
-A versão foi atualizada para a release mais recente publicada em 7 de novembro de 2026.
 
-O Compose define `ORCA_SERVE_RUNTIME=electron`: em `v1.4.253`, o runtime
-`orcad`, usado por padrão em `serve`, ainda não oferece suporte aos hosts SSH.
-O runtime Electron é necessário para essa integração, mesmo sem janela gráfica.
+O Compose fixa a [versão 1.4.312](https://github.com/stablyai/orca/releases/tag/v1.4.312) nas duas variantes. A variante orcad usa o pacote oficial server-only com orcad, Node e orca-ide. Essa variante dispensa Electron e Xvfb. Use o aplicativo desktop ou mobile. O pacote não inclui cliente web pareado, painéis de navegador ou ditado.
+Ao trocar a versão, atualize também os hashes SHA-256 das duas arquiteturas para ambos os pacotes no Dockerfile.
 
-Settings → SSH usa o cadastro local, bloqueado no cliente web. Para cadastrar
-um host pertencente ao servidor pareado, use o fluxo Add project → SSH host,
-conforme descrito abaixo. Ele chama as APIs do servidor. As APIs de administração
-não são permitidas ao cliente mobile; faça esse preparo em um cliente com acesso
-workspace (por exemplo, Orca Desktop pareado). O fluxo completo com Coder ainda
-precisa ser validado em execução.
+O Traefik recebe HTTPS em `orca.lab.wilgnne.dev` e encaminha para a porta interna 6768 pela rede externa `proxy`. Confira o DNS e o certificado TLS. Se já existir um `.env`, mantenha `ORCA_PAIRING_ADDRESS=https://orca.lab.wilgnne.dev`. Um valor definido ali substitui o padrão.
 
-Para aplicar a configuração a uma instalação existente, neste diretório:
+Para novos pareamentos, use o link no Mac em Settings → Remote Orca Servers → Add Server e o QR no Orca Mobile. Mantenha os códigos privados.
 
 ```bash
-docker compose up -d --build orca-server
+docker compose exec --user orca orca-server orca-ide pair --address https://orca.lab.wilgnne.dev
+docker compose exec --user orca orca-server orca-ide pair --mobile --address https://orca.lab.wilgnne.dev
 ```
 
-Fontes: [APIs na tag v1.4.228](https://github.com/stablyai/orca/blob/v1.4.228/src/main/runtime/rpc/methods/ssh.ts),
-[release v1.4.229](https://github.com/stablyai/orca/releases/tag/v1.4.229),
-[seleção do runtime em v1.4.253](https://github.com/stablyai/orca/blob/v1.4.253/src/main/orcad/orcad-local-serve-selection.ts) e
-[limitações do cliente web em v1.4.253](https://github.com/stablyai/orca/blob/v1.4.253/src/renderer/src/web/preload-api/web-terminal-api.ts).
+Antes de migrar, faça backup dos três volumes. Após a troca, confira os pareamentos e o acesso aos projetos.
 
 ## Login manual e SSH
 
@@ -83,32 +90,7 @@ não tenta autenticar nem configurar SSH automaticamente.
    O Coder configura o ProxyCommand; não use o domínio do painel Coder como
    endereço SSH do workspace. Ao alterar os workspaces, gere o config novamente.
 
-3. Em um Orca Desktop atualizado, pareie com o Orca Server do container.
-   No fluxo **Add project**, selecione esse servidor como host proprietário.
-   Abra a opção de projeto em **SSH host** e clique **Add SSH host**.
-   O título deve ser **Add SSH host to <nome do servidor>**: esse formulário salva
-   o alvo no container, não no computador do cliente. Evite Settings → SSH local.
-4. Informe um rótulo e, em **Host or alias**, o alias exato validado no container.
-   Use o usuário e a porta resolvidos por `ssh -G ALIAS`; deixe o campo de chave
-   vazio para aproveitar as identidades do SSH config. Caso seja necessário
-   informar ProxyCommand em Advanced, copie o valor resolvido no container,
-   cujos caminhos devem ser válidos dentro dele.
-5. Salve, conecte o alvo, selecione o caminho do repositório dentro do workspace
-   do Coder e finalize em **Add project on SSH host**.
-6. Pareie o aplicativo mobile com o mesmo Orca Server e valide a retomada do
-   projeto e da sessão. Depois teste a reconexão com o workspace do Coder parado:
-   a ativação sob demanda depende da conexão Coder e das políticas desse workspace.
-
-O cadastro via Settings → SSH do cliente web continua bloqueado; o fluxo de
-projeto usa uma API diferente. Se o formulário de SSH do servidor não aparecer
-no web, use o Desktop para esse cadastro inicial. Não há comando `orca host add`
-na CLI que foi consultada. A existência dessas telas/APIs foi verificada no
-código da release; cadastro, conexão e retomada mobile não foram testados no seu
-servidor em execução.
-
-Fontes: [cadastro SSH pertencente ao servidor](https://github.com/stablyai/orca/blob/v1.4.253/src/renderer/src/components/sidebar/host-admission/ssh/AddServerSshHostDialog.tsx),
-[projeto em host SSH](https://github.com/stablyai/orca/blob/v1.4.253/src/renderer/src/components/sidebar/project-admission/dialog/AddRepoRemoteStep.tsx) e
-[configuração SSH do Coder](https://coder.com/docs/reference/cli/config-ssh).
+3. Para cadastrar hosts no Mac, use electron e selecione o servidor pareado em Add project → SSH host. O teste acima verifica apenas o acesso via CLI.
 
 ## Persistência
 

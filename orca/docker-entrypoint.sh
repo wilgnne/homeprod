@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Start the system bus before dropping privileges for the application.
 if [[ "$(id -u)" == 0 ]]; then
   # Named volumes start root-owned; the manual Coder login runs as orca.
   install -d -m 700 -o orca -g orca /home/orca/.config/coderv2 /home/orca/.ssh
-  mkdir -p /run/dbus
-  dbus-uuidgen --ensure
-  dbus-daemon --system --fork --nopidfile
+  if [[ -x /opt/orca/AppRun ]]; then
+    mkdir -p /run/dbus
+    dbus-uuidgen --ensure
+    dbus-daemon --system --fork --nopidfile
+  fi
   exec gosu orca "$0" "$@"
 fi
 
@@ -25,4 +26,7 @@ if [[ -n "${GIT_USER_EMAIL:-}" ]]; then
   git config --global user.email "$GIT_USER_EMAIL"
 fi
 
-exec dbus-run-session -- /opt/orca/AppRun --no-sandbox "$@"
+if [[ -x /opt/orca/AppRun ]]; then
+  exec dbus-run-session -- /opt/orca/AppRun --no-sandbox "$@"
+fi
+exec /opt/orca-server/bin/orca-ide "$@"
