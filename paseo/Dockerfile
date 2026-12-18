@@ -14,4 +14,8 @@ RUN curl -fsSL --retry 3 https://coder.com/install.sh -o /tmp/install-coder.sh \
     && rm /tmp/install-coder.sh && gosu paseo coder version
 
 ARG CODEX_VERSION=latest
-RUN npm install -g "@openai/codex@${CODEX_VERSION}" && gosu paseo codex --version
+RUN npm install --cache=/tmp/npm-build -g "@openai/codex@${CODEX_VERSION}" \
+    && rm -rf /tmp/npm-build && gosu paseo codex --version
+
+COPY --chmod=755 npm-cache-entrypoint.sh /usr/local/bin/npm-cache-entrypoint
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/npm-cache-entrypoint"]

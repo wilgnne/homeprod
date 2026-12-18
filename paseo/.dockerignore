@@ -1,2 +1,3 @@
 *
 !Dockerfile
+!npm-cache-entrypoint.sh
