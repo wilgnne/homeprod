@@ -1,0 +1,38 @@
+services:
+  paseo-server:
+    hostname: paseo-server
+    build:
+      context: .
+      args:
+        CODEX_VERSION: ${CODEX_VERSION:-latest}
+    restart: unless-stopped
+    stop_grace_period: 45s
+    environment:
+      PASEO_LISTEN: "0.0.0.0:6767"
+      PASEO_WEB_UI_ENABLED: "true"
+      PASEO_HOSTNAMES: paseo.lab.wilgnne.dev
+      PASEO_PASSWORD: "${PASEO_PASSWORD:?Defina PASEO_PASSWORD no .env}"
+      PASEO_RELAY_ENABLED: "false"
+      CODER_CONFIG_DIR: /home/paseo/.config/coderv2
+    volumes:
+      - paseo-home:/home/paseo
+      - paseo-workspace:/workspace
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.paseo.rule=Host(`paseo.lab.wilgnne.dev`)"
+      - "traefik.http.routers.paseo.entrypoints=websecure"
+      - "traefik.http.routers.paseo.tls=true"
+      - "traefik.http.routers.paseo.service=paseo"
+      - "traefik.http.services.paseo.loadbalancer.server.port=6767"
+      - "traefik.docker.network=proxy"
+
+volumes:
+  paseo-home: {}
+  paseo-workspace: {}
+
+networks:
+  proxy:
+    external: true
+    name: proxy
