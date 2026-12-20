@@ -5,16 +5,29 @@ x-ingress: &ingress
 
 services:
   emulator:
+    stop_grace_period: 40s
+    # O AVD é exclusivo deste serviço. Um PID antigo pode ser reutilizado no novo container.
+    command:
+      - |
+        if [ -f /home/androidusr/emulator/hardware-qemu.ini.lock ]; then
+          mv /home/androidusr/emulator/hardware-qemu.ini.lock /home/androidusr/emulator/hardware-qemu.ini.lock.previous
+        fi
+        exec "/home/androidusr/docker-android/mixins/scripts/run.sh"
     image: budtmo/docker-android:emulator_14.0@sha256:777bdf6b514d9fc143bc21d8c53f87de8418d93d8c89178c8d936460a43d636a
     devices:
       - /dev/kvm
-      # Para Intel, descomente as três linhas de GPU e use EMULATOR_GPU: host.
-      # - /dev/dri/renderD128
-    # group_add: ["105"]
+      - /dev/dri/renderD128
+    device_cgroup_rules:
+      - 'c 13:* rmw'
+    group_add: ["105"]
     environment:
       EMULATOR_DEVICE: Samsung Galaxy S10
-      EMULATOR_GPU: software
-      # VK_DRIVER_FILES: /usr/share/vulkan/icd.d/intel_icd.json
+      EMULATOR_GPU: host
+      # O Xvfb usa llvmpipe por padrão. Zink executa OpenGL via Vulkan na UHD 770.
+      MESA_LOADER_DRIVER_OVERRIDE: zink
+      GALLIUM_DRIVER: zink
+      LIBGL_KOPPER_DRI2: "true"
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/intel_icd.json
       EMULATOR_ADDITIONAL_ARGS: -no-snapshot -memory 3072 -cores 2
     volumes:
       - data:/home/androidusr
