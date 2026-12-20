@@ -1,0 +1,8 @@
+environmentRecipes:
+  - id: coder
+    name: Homeprod (Coder SSH)
+    create: ./scripts/orca-vm/create.sh
+    destroy: none
+    passEnv: [HOMEPROD_CODER_HOST]
+scripts:
+  setup: ./scripts/orca-vm/setup.sh
