@@ -10,6 +10,8 @@ services:
       - /dev/kvm
       # Para Intel, descomente as três linhas de GPU e use EMULATOR_GPU: host.
       - /dev/dri/renderD128
+    device_cgroup_rules:
+      - 'c 13:* rmw'
     group_add: ["105"]
     environment:
       EMULATOR_DEVICE: Samsung Galaxy S10
