@@ -29,6 +29,7 @@ services:
       - "--entrypoints.websecure.http.tls.domains[1].sans=*.coder.lab.wilgnne.dev"
       - "--entrypoints.herdr-ssh.address=:2222/tcp"
       - "--entrypoints.dcpssh.address=:2223/tcp"
+      - "--entrypoints.android-adb.address=:5555/tcp"
       # certificate resolver — cloudflare dns-01
       - "--certificatesresolvers.cloudflare.acme.email=${ACME_EMAIL}"
       - "--certificatesresolvers.cloudflare.acme.storage=/certs/acme.json"
@@ -43,12 +44,15 @@ services:
       - 443:443
       - "2222:2222/tcp"
       - "2223:2223/tcp"
+      # Apenas na interface Tailscale do homeprod.
+      - "100.104.156.97:5555:5555/tcp"
     volumes:
       - traefik_certs:/certs
       - ./services.yml:/etc/traefik/services.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - proxy
+      - android
     extra_hosts:
       - "host.docker.internal:host-gateway"  # resolve o IP do host a partir do container
     labels:
@@ -89,3 +93,6 @@ networks:
   proxy:
     external: true
     name: proxy
+  android:
+    name: android-ingress
+    external: true
