@@ -1,0 +1,112 @@
+# Only Traefik and this stack should join android-ingress.
+x-ingress: &ingress
+  traefik.enable: "true"
+  traefik.docker.network: android-ingress
+
+services:
+  emulator:
+    image: budtmo/docker-android:emulator_14.0@sha256:777bdf6b514d9fc143bc21d8c53f87de8418d93d8c89178c8d936460a43d636a
+    devices:
+      - /dev/kvm
+      # Para Intel, descomente as três linhas de GPU e use EMULATOR_GPU: host.
+      - /dev/dri/renderD128
+    group_add: ["105"]
+    environment:
+      EMULATOR_DEVICE: Samsung Galaxy S10
+      EMULATOR_GPU: host
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/intel_icd.json
+      EMULATOR_ADDITIONAL_ARGS: -no-snapshot -memory 3072 -cores 4
+    volumes:
+      - data:/home/androidusr
+    labels:
+      <<: *ingress
+      traefik.tcp.routers.android-adb.entrypoints: android-adb
+      traefik.tcp.routers.android-adb.rule: "HostSNI(`*`)"
+      traefik.tcp.routers.android-adb.service: android-adb
+      traefik.tcp.routers.android-adb.middlewares: android-vpn,android-clients
+      traefik.tcp.middlewares.android-vpn.ipallowlist.sourcerange: 100.64.0.0/10
+      traefik.tcp.middlewares.android-clients.ipallowlist.sourcerange: "${ANDROID_ADB_CLIENTS:?Informe os IPs Tailscale autorizados em CIDR}"
+      traefik.tcp.services.android-adb.loadbalancer.server.port: "5555"
+    healthcheck:
+      test: ["CMD-SHELL", "adb -s emulator-5554 shell getprop sys.boot_completed | grep -q 1"]
+      interval: 10s
+      timeout: 6s
+      start_period: 180s
+    restart: unless-stopped
+
+  mcp:
+    build: ./mcp
+    init: true
+    environment:
+      MOBILEMCP_AUTH: "${MOBILEMCP_AUTH:?Configure um token Bearer}"
+    healthcheck:
+      test: ["CMD", "android-mcp", "check", "--ready"]
+      interval: 30s
+      start_interval: 3s
+      start_period: 60s
+      timeout: 12s
+    labels:
+      <<: *ingress
+      traefik.http.routers.android-mcp.entrypoints: websecure
+      traefik.http.routers.android-mcp.rule: "Host(`android.lab.wilgnne.dev`) && Path(`/mcp`)"
+      traefik.http.routers.android-mcp.priority: "100"
+      traefik.http.routers.android-mcp.tls: "true"
+      traefik.http.routers.android-mcp.service: android-mcp
+      traefik.http.services.android-mcp.loadbalancer.server.port: "8000"
+    depends_on:
+      emulator:
+        condition: service_healthy
+    restart: unless-stopped
+
+  scrcpy:
+    image: bilbospocketses/ws-scrcpy-web@sha256:5db7dccbb9c9e468925e9a716d912ffff71f1598286d961a3f945fcffb5a72b6
+    labels:
+      <<: *ingress
+      traefik.http.routers.android-web.entrypoints: websecure
+      traefik.http.routers.android-web.rule: "Host(`android.lab.wilgnne.dev`) && !Path(`/mcp`)"
+      traefik.http.routers.android-web.priority: "10"
+      traefik.http.routers.android-web.tls: "true"
+      traefik.http.routers.android-web.service: android-web
+      traefik.http.routers.android-web.middlewares: android-login
+      traefik.http.middlewares.android-login.basicauth.users: "${ANDROID_WEB_AUTH:?Configure usuario e hash bcrypt}"
+      traefik.http.middlewares.android-login.basicauth.removeheader: "true"
+      traefik.http.services.android-web.loadbalancer.server.port: "8000"
+    volumes:
+      - scrcpy_data:/data
+    depends_on:
+      emulator:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      ANDROID_WEB_HOST: android.lab.wilgnne.dev
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if [ -n "$${ANDROID_WEB_HOST:-}" ]; then
+          node -e '
+            const fs = require("node:fs");
+            const path = "/data/config.json";
+            const config = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path)) : {};
+            config.allowedHosts = [...new Set([...(config.allowedHosts ?? []), process.env.ANDROID_WEB_HOST])];
+            fs.writeFileSync(path + ".tmp", JSON.stringify(config, null, 2), {mode: 0o600});
+            fs.renameSync(path + ".tmp", path);
+          ' || exit 1
+        fi
+        (
+          adb=/data/dependencies/adb/adb
+          while sleep 5; do
+            [ -x "$$adb" ] || continue
+            "$$adb" -s emulator:5555 get-state >/dev/null 2>&1 || "$$adb" connect emulator:5555
+          done
+        ) &
+        exec /app/start.sh
+
+volumes:
+  data:
+  scrcpy_data:
+
+networks:
+  default:
+    name: android-ingress
+    external: true
