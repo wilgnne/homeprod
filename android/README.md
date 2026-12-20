@@ -1,6 +1,6 @@
 # Android no homeprod
 
-Um Android 14 x86_64 com Google APIs, duas vCPUs KVM e renderização por software. O ws-scrcpy-web e o Mobile MCP compartilham o dispositivo pelo ADB interno `emulator:5555`. Os volumes `data` e `scrcpy_data` persistem entre recriações.
+Um Android 14 x86_64 com Google APIs, duas vCPUs KVM e renderização acelerada pela Intel UHD 770 via Mesa Zink. O ws-scrcpy-web e o Mobile MCP compartilham o dispositivo pelo ADB interno `emulator:5555`. Os volumes `data` e `scrcpy_data` persistem entre recriações.
 
 | Serviço | Acesso | Proteção |
 | --- | --- | --- |
@@ -63,6 +63,10 @@ bearer_token_env_var = "ANDROID_MCP_TOKEN"
 
 O [Mobile MCP](https://github.com/mobile-next/mobile-mcp) 1.0.23 roda com telemetria desativada. Consulte `mobile_list_available_devices`, selecione `emulator:5555` e teste `mobile_take_screenshot`. Para tocar, prefira as coordenadas de `mobile_list_elements_on_screen`, pois as capturas podem ser redimensionadas.
 
-## GPU Intel experimental
+## GPU Intel UHD 770
 
-No Compose do Android, descomente as três linhas indicadas, confira o dispositivo e o GID com `ls -ln /dev/dri` e altere `EMULATOR_GPU` para `host`. Recrie o serviço e confira o GLES em `./android/check.sh`. Neste ambiente o Vulkan detectou a UHD 770, mas o GLES usou llvmpipe. ANGLE sobre Vulkan produziu capturas pretas.
+O Mesa Zink traduz OpenGL para Vulkan. Antes de subir a stack em outro host, confira o dispositivo e o GID com `ls -ln /dev/dri`. O Compose usa `/dev/dri/renderD128` e o grupo `105`.
+
+Para conferir o renderizador, execute `dumpsys SurfaceFlinger | grep '^GLES:'` no shell do ws-scrcpy. No homelab, a saída deve incluir `zink Vulkan` e `Intel(R) UHD Graphics 770`. Se aparecer `llvmpipe`, o OpenGL está usando a CPU, mesmo que o Vulkan detecte a GPU.
+
+Mantenha uma única instância do emulador por volume. Na inicialização, o serviço renomeia o arquivo de bloqueio anterior do AVD para `hardware-qemu.ini.lock.previous`.
