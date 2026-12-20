@@ -8,7 +8,6 @@ services:
     image: budtmo/docker-android:emulator_14.0@sha256:777bdf6b514d9fc143bc21d8c53f87de8418d93d8c89178c8d936460a43d636a
     devices:
       - /dev/kvm
-      # Para Intel, descomente as três linhas de GPU e use EMULATOR_GPU: host.
       - /dev/dri/renderD128
     device_cgroup_rules:
       - 'c 13:* rmw'
@@ -16,6 +15,10 @@ services:
     environment:
       EMULATOR_DEVICE: Samsung Galaxy S10
       EMULATOR_GPU: host
+      # O Xvfb usa llvmpipe por padrão. Zink executa OpenGL via Vulkan na UHD 770.
+      MESA_LOADER_DRIVER_OVERRIDE: zink
+      GALLIUM_DRIVER: zink
+      LIBGL_KOPPER_DRI2: "true"
       VK_DRIVER_FILES: /usr/share/vulkan/icd.d/intel_icd.json
       EMULATOR_ADDITIONAL_ARGS: -no-snapshot -memory 3072 -cores 2
     volumes:
