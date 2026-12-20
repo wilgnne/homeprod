@@ -38,7 +38,7 @@ services:
       traefik.tcp.routers.android-adb.service: android-adb
       traefik.tcp.routers.android-adb.middlewares: android-vpn,android-clients
       traefik.tcp.middlewares.android-vpn.ipallowlist.sourcerange: 100.64.0.0/10
-      traefik.tcp.middlewares.android-clients.ipallowlist.sourcerange: "${ANDROID_ADB_CLIENTS:?Informe os IPs Tailscale autorizados em CIDR}"
+      # traefik.tcp.middlewares.android-clients.ipallowlist.sourcerange: "${ANDROID_ADB_CLIENTS:?Informe os IPs Tailscale autorizados em CIDR}"
       traefik.tcp.services.android-adb.loadbalancer.server.port: "5555"
     healthcheck:
       test: ["CMD-SHELL", "adb -s emulator-5554 shell getprop sys.boot_completed | grep -q 1"]
