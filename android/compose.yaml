@@ -9,12 +9,12 @@ services:
     devices:
       - /dev/kvm
       # Para Intel, descomente as três linhas de GPU e use EMULATOR_GPU: host.
-      # - /dev/dri/renderD128
-    # group_add: ["105"]
+      - /dev/dri/renderD128
+    group_add: ["105"]
     environment:
       EMULATOR_DEVICE: Samsung Galaxy S10
-      EMULATOR_GPU: software
-      # VK_DRIVER_FILES: /usr/share/vulkan/icd.d/intel_icd.json
+      EMULATOR_GPU: host
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/intel_icd.json
       EMULATOR_ADDITIONAL_ARGS: -no-snapshot -memory 3072 -cores 2
     volumes:
       - data:/home/androidusr
