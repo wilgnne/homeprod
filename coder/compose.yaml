@@ -14,6 +14,7 @@ services:
       CODER_WILDCARD_ACCESS_URL: "${CODER_WILDCARD_ACCESS_URL}"
       CODER_OAUTH2_PROVIDER_ENABLE: "true"
       CODER_EXPERIMENTS: "mcp-server-http"
+      WORKSPACE_STORAGE_ROOT: "${WORKSPACE_STORAGE_ROOT}"
     # If the coder user does not have write permissions on
     # the docker socket, you can uncomment the following
     # lines and set the group ID to one that has write
