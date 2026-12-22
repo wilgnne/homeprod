@@ -15,16 +15,48 @@ services:
       - sh
       - -ec
       - |
+        # Verifica a origem ZFS real; diretório residual no pai não é válido.
+        for name in collector grafana loki mimir tempo; do
+          awk -v target="/state/$$name" -v source="tank/docker/volumes/observability/$$name" '
+            $$4 == "/" && $$5 == target { for (i=6; i<=NF; i++) if ($$i == "-" && $$(i+1) == "zfs" && $$(i+2) == source) ok=1 }
+            END { exit !ok }
+          ' /proc/self/mountinfo || { echo "Dataset ausente/incorreto: $$name" >&2; exit 1; }
+        done
         chown 10001:10001 /state/mimir /state/loki /state/tempo /state/collector
         chown -R 472:0 /state/grafana
         chmod u+rwx /state/grafana
     network_mode: none
     volumes:
-      - mimir-data:/state/mimir
-      - loki-data:/state/loki
-      - tempo-data:/state/tempo
-      - collector-data:/state/collector
-      - grafana-data:/state/grafana
+      - type: bind
+        source: /tank/docker/volumes/observability/mimir
+        target: /state/mimir
+        bind:
+          create_host_path: false
+          selinux: z
+      - type: bind
+        source: /tank/docker/volumes/observability/loki
+        target: /state/loki
+        bind:
+          create_host_path: false
+          selinux: z
+      - type: bind
+        source: /tank/docker/volumes/observability/tempo
+        target: /state/tempo
+        bind:
+          create_host_path: false
+          selinux: z
+      - type: bind
+        source: /tank/docker/volumes/observability/collector
+        target: /state/collector
+        bind:
+          create_host_path: false
+          selinux: z
+      - type: bind
+        source: /tank/docker/volumes/observability/grafana
+        target: /state/grafana
+        bind:
+          create_host_path: false
+          selinux: z
     restart: "no"
 
   mimir:
@@ -42,7 +74,12 @@ services:
       MIMIR_S3_SECRET_KEY: ${MIMIR_S3_SECRET_KEY:?configure MIMIR_S3_SECRET_KEY}
     volumes:
       - ./configs/mimir.yaml:/etc/mimir/config.yaml:ro
-      - mimir-data:/data
+      - type: bind
+        source: /tank/docker/volumes/observability/mimir
+        target: /data
+        bind:
+          create_host_path: false
+          selinux: z
     depends_on:
       init-volumes:
         condition: service_completed_successfully
@@ -63,7 +100,12 @@ services:
       LOKI_S3_SECRET_KEY: ${LOKI_S3_SECRET_KEY:?configure LOKI_S3_SECRET_KEY}
     volumes:
       - ./configs/loki.yaml:/etc/loki/config.yaml:ro
-      - loki-data:/data
+      - type: bind
+        source: /tank/docker/volumes/observability/loki
+        target: /data
+        bind:
+          create_host_path: false
+          selinux: z
     depends_on:
       init-volumes:
         condition: service_completed_successfully
@@ -84,7 +126,12 @@ services:
       TEMPO_S3_SECRET_KEY: ${TEMPO_S3_SECRET_KEY:?configure TEMPO_S3_SECRET_KEY}
     volumes:
       - ./configs/tempo.yaml:/etc/tempo/config.yaml:ro
-      - tempo-data:/var/tempo
+      - type: bind
+        source: /tank/docker/volumes/observability/tempo
+        target: /var/tempo
+        bind:
+          create_host_path: false
+          selinux: z
     depends_on:
       init-volumes:
         condition: service_completed_successfully
@@ -101,7 +148,12 @@ services:
       OTEL_INGEST_TOKENS: ${OTEL_INGEST_TOKENS:?configure OTEL_INGEST_TOKENS}
     volumes:
       - ./configs/collector.yaml:/etc/otelcol/config.yaml:ro
-      - collector-data:/data
+      - type: bind
+        source: /tank/docker/volumes/observability/collector
+        target: /data
+        bind:
+          create_host_path: false
+          selinux: z
     depends_on:
       init-volumes:
         condition: service_completed_successfully
@@ -254,10 +306,18 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
     volumes:
-      - grafana-data:/var/lib/grafana
+      - type: bind
+        source: /tank/docker/volumes/observability/grafana
+        target: /var/lib/grafana
+        bind:
+          create_host_path: false
+          selinux: z
       - ./configs/datasources.yaml:/etc/grafana/provisioning/datasources/fleetflow.yaml:ro
       - ./configs/dashboards.yaml:/etc/grafana/provisioning/dashboards/host.yaml:ro
       - ./dashboards:/etc/grafana/dashboards:ro
+    depends_on:
+      init-volumes:
+        condition: service_completed_successfully
     #ports:
     #  - target: 3000
     #    published: "3000"
@@ -284,10 +344,3 @@ networks:
   proxy:
     external: true
     name: proxy
-
-volumes:
-  mimir-data:
-  loki-data:
-  tempo-data:
-  collector-data:
-  grafana-data:
