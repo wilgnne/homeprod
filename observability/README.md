@@ -13,6 +13,8 @@ O OpenTelemetry Collector coleta métricas a cada 30 segundos na rede `telemetry
 
 O dashboard abre com um resumo do host. A seção **Containers Docker** mostra os dez maiores consumidores de CPU e RAM. Use o filtro **Container** para comparar serviços específicos. A seção **GPU NVIDIA** acompanha utilização, VRAM, temperatura e potência. Abaixo de **Uso de disco**, expanda as seções de ZFS e SMART para investigar a saúde do armazenamento.
 
+No cAdvisor v0.55.1, `--disable_metrics` mantém as exclusões padrão explícitas e acrescenta `disk`. Isso desativa as varreduras de uso do sistema de arquivos e de inodes dos containers, que chegaram a levar 55 segundos e causaram timeouts no scrape do OpenTelemetry Collector. O dashboard usa `container_cpu_usage_seconds_total` e `container_memory_working_set_bytes` para os containers, enquanto o `host-node` coleta o uso de disco do host. [Opções do cAdvisor v0.55.1](https://github.com/google/cadvisor/blob/v0.55.1/docs/runtime_options.md) · [Métricas do cAdvisor v0.55.1](https://github.com/google/cadvisor/blob/v0.55.1/docs/storage/prometheus.md)
+
 ## Implantação pelo Arcane
 
 1. Atualize o projeto `observability` no host Linux que executa os demais serviços do homelab. Em um Git Sync que recebe arquivos do repositório, habilite **Sync Files** para incluir `configs/` e `dashboards/`. Em um projeto editado no Arcane, mantenha esses diretórios ao lado de `compose.yaml`. [Git Sync do Arcane](https://getarcane.app/docs/docker/git-sync)
