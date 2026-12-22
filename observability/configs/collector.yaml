@@ -49,6 +49,17 @@ receivers:
           scrape_interval: 30s
           static_configs:
             - targets: [cadvisor:8080]
+  prometheus/collector_internal:
+    config:
+      scrape_configs:
+        - job_name: collector-internal
+          scrape_interval: 30s
+          static_configs:
+            - targets: [127.0.0.1:8888]
+          metric_relabel_configs:
+            - source_labels: [__name__, exporter]
+              regex: '(up|otelcol_receiver_refused_log_records|otelcol_processor_memory_limiter_refused_log_records);|otelcol_exporter_(queue_(size|capacity)|(enqueue|send)_failed_log_records);otlp_http/loki'
+              action: keep
 
 processors:
   memory_limiter:
@@ -66,6 +77,11 @@ exporters:
     sending_queue: &persistent-queue
       storage: file_storage
       queue_size: 1000
+  otlp_http/mimir_internal:
+    endpoint: http://mimir:8080/otlp
+    sending_queue:
+      num_consumers: 1
+      queue_size: 20
   otlp_http/loki:
     endpoint: http://loki:3100/otlp
     sending_queue: *persistent-queue
@@ -74,12 +90,25 @@ exporters:
     sending_queue: *persistent-queue
 
 service:
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 127.0.0.1
+                port: 8888
+                without_type_suffix: true
   extensions: [health_check, bearertokenauth, file_storage]
   pipelines:
     metrics:
       receivers: [otlp, prometheus]
       processors: [memory_limiter, batch]
       exporters: [otlp_http/mimir]
+    # Permite observar recusas mesmo quando o memory_limiter protege as outras pipelines.
+    metrics/collector_internal:
+      receivers: [prometheus/collector_internal]
+      exporters: [otlp_http/mimir_internal]
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch]
