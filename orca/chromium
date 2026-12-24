@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+# agent-browser 0.45.0 automatically adds --no-sandbox inside Docker.
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    --no-sandbox|--no-sandbox=*) continue ;;
+  esac
+  args+=("$arg")
+done
+exec /opt/chrome/chrome-bin "${args[@]}"
