@@ -15,7 +15,7 @@ RUN (type -p wget >/dev/null || (apt-get update &&  apt-get install wget ca-cert
 	&& apt-get install gh -y
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      bash ca-certificates curl gosu file git jq openssh-client procps ripgrep libstdc++6 sudo build-essential pkg-config python3 python3-venv unzip zip less nano \
+      bash bubblewrap ca-certificates curl gosu file git jq openssh-client procps ripgrep libstdc++6 sudo build-essential pkg-config python3 python3-venv unzip zip less nano \
     && rm -rf /var/lib/apt/lists/*
 
 # Coder CLI for remote workspaces
