@@ -33,8 +33,12 @@ O usuário orca e qualquer agente que execute como ele têm sudo sem senha em to
 ## Runtime e APIs SSH
 
 
-O Compose fixa a [versão 1.4.312](https://github.com/stablyai/orca/releases/tag/v1.4.312) nas duas variantes. A variante orcad usa o pacote oficial server-only com orcad, Node e orca-ide. Essa variante dispensa Electron e Xvfb. Use o aplicativo desktop ou mobile. O pacote não inclui cliente web pareado, painéis de navegador ou ditado.
-Ao trocar a versão, atualize também os hashes SHA-256 das duas arquiteturas para ambos os pacotes no Dockerfile.
+O Compose fixa a [versão 1.4.321](https://github.com/stablyai/orca/releases/tag/v1.4.321) nas duas variantes. A variante orcad usa o pacote oficial server-only com orcad, Node e orca-ide. Essa variante dispensa Electron e Xvfb. Use o aplicativo desktop ou mobile. O pacote não inclui cliente web pareado, painéis de navegador ou ditado.
+O argumento de build `ORCA_VERSION` seleciona a tag. Antes da extração,
+`verify-download` confere o SHA-256 do arquivo da arquitetura escolhida em
+`orca-server-sha256sums.txt` (orcad) ou no campo `digest` da API de releases
+do GitHub (AppImage). Se a consulta falhar ou o hash faltar, aparecer mais
+de uma vez, for inválido ou divergir, o build para.
 
 O Traefik recebe HTTPS em `orca.lab.wilgnne.dev` e encaminha para a porta interna 6768 pela rede externa `proxy`. Confira o DNS e o certificado TLS. Se já existir um `.env`, mantenha `ORCA_PAIRING_ADDRESS=https://orca.lab.wilgnne.dev`. Um valor definido ali substitui o padrão.
 
@@ -98,11 +102,12 @@ Na variante `orcad`, use `orca tab create --headless --url https://example.org`
 em um terminal do worktree para abrir uma aba sem o Desktop. O processo roda
 como `orca` e depende do suporte do host a namespaces de usuário.
 
-Ao atualizar a imagem, confira os dois SHA-256 dos arquivos Linux do
+Ao atualizar o navegador ou o driver, atualize as URLs e os hashes em
+`browser.checksums`. Confira os dois SHA-256 dos arquivos Linux do
 [Chrome for Testing estável](https://googlechromelabs.github.io/chrome-for-testing/).
 Para atualizar o Orca, confira a versão e os SHA-512 de
 `@agent-browser/cli-linux-{x64,arm64}-gnu` no
-[pnpm-lock.yaml da versão](https://github.com/stablyai/orca/blob/v1.4.312/pnpm-lock.yaml).
+[pnpm-lock.yaml da versão](https://github.com/stablyai/orca/blob/v1.4.321/pnpm-lock.yaml).
 O servidor procura o executável ao lado de `orcad-server.js`.
 O build recalcula o identificador do artefato com o preflight do orcad, pois
 o hash inclui o driver. O lançador em `/opt/chrome/chrome` remove a opção
