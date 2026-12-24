@@ -1,14 +1,14 @@
 services:
   orca-server:
     hostname: orca-server
-    image: homeprod/orca:${ORCA_VARIANT:-orcad}-1.4.312
+    image: homeprod/orca:${ORCA_VARIANT:-orcad}-1.4.321
     shm_size: 1gb
     build:
       target: ${ORCA_VARIANT:-orcad}
       context: .
       dockerfile: Dockerfile
       args:
-        ORCA_VERSION: v1.4.312
+        ORCA_VERSION: v1.4.321
     restart: unless-stopped
     init: true
     # Sandbox do Codex: wilgnne/coder-devcontainer@c17036a (runner/seccomp.json, LICENSE.moby)
