@@ -92,6 +92,22 @@ não tenta autenticar nem configurar SSH automaticamente.
 
 3. Para cadastrar hosts no Mac, use electron e selecione o servidor pareado em Add project → SSH host. O teste acima verifica apenas o acesso via CLI.
 
+## Navegador no servidor
+
+Na variante `orcad`, use `orca tab create --headless --url https://example.org`
+em um terminal do worktree para abrir uma aba sem o Desktop. O processo roda
+como `orca` e depende do suporte do host a namespaces de usuário.
+
+Ao atualizar a imagem, confira os dois SHA-256 dos arquivos Linux do
+[Chrome for Testing estável](https://googlechromelabs.github.io/chrome-for-testing/).
+Para atualizar o Orca, confira a versão e os SHA-512 de
+`@agent-browser/cli-linux-{x64,arm64}-gnu` no
+[pnpm-lock.yaml da versão](https://github.com/stablyai/orca/blob/v1.4.312/pnpm-lock.yaml).
+O servidor procura o executável ao lado de `orcad-server.js`.
+O build recalcula o identificador do artefato com o preflight do orcad, pois
+o hash inclui o driver. O lançador em `/opt/chrome/chrome` remove a opção
+`--no-sandbox` adicionada automaticamente pelo driver no Docker.
+
 ## Persistência
 
 O Compose mantém os seguintes volumes nomeados:

@@ -63,3 +63,37 @@ RUN set -eu; case "$TARGETARCH" in \
  mkdir /opt/orca-server; tar xzf /tmp/server.tgz -C /opt/orca-server --strip-components=1; rm /tmp/server.tgz
 
 RUN orca-ide serve --help && orca-ide pair --help
+
+# Chrome for Testing (stable) and the native driver from Orca's pnpm-lock.yaml.
+ARG CHROME_VERSION=159.0.8154.112
+ARG AGENT_BROWSER_VERSION=0.45.0
+ENV ORCA_BROWSER_EXECUTABLE=/opt/chrome/chrome
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    fonts-liberation libgtk-3-0t64 libnss3 libgbm1 libasound2t64 libcups2t64 \
+    libx11-xcb1 libxss1 libxtst6 && rm -rf /var/lib/apt/lists/*
+RUN set -eu; case "$TARGETARCH" in \
+ amd64) arch=x64; platform=linux64; \
+    chrome_hash=6b10f4a9d82f26bff4c2ad4884f3ff955245de7cd8c9ec0745eee485fdd2f4eb; \
+    integrity='3Ep+BDxFHLEqPElw/68w1OWJNs+/ucQ9RvJ47O2weqsXCLvjiDF2pmVhteXcMgbH0hUI3QK6+LG3/2ZIuC2jBQ==' ;; \
+ arm64) arch=arm64; platform=linux-arm64; \
+    chrome_hash=e843c235a8544e90d5db31d8113d49b3cffc40e57e3701280791a455c2994b5d; \
+    integrity='CpYFt3QaKtnKoytgXHt/pdQjN5ZSC179YrXXhLATEGxNhyJgfuSyHGPrAtfSJ1EKDEWwhcf7Lm1yn7UKBiT8XQ==' ;; \
+ *) exit 1 ;; esac; \
+ curl -fsSL --retry 3 "https://storage.googleapis.com/chrome-for-testing-public/$CHROME_VERSION/$platform/chrome-$platform.zip" -o /tmp/chrome.zip; \
+ echo "$chrome_hash  /tmp/chrome.zip" | sha256sum -c -; \
+ unzip -q /tmp/chrome.zip -d /opt; mv "/opt/chrome-$platform" /opt/chrome; \
+ pkg="cli-linux-$arch-gnu"; driver="/opt/orca-server/orcad/agent-browser-linux-$arch"; \
+ curl -fsSL --retry 3 "https://registry.npmjs.org/@agent-browser/$pkg/-/$pkg-$AGENT_BROWSER_VERSION.tgz" -o /tmp/driver.tgz; \
+ hash=$(echo "$integrity" | base64 -d | od -An -tx1 -v | tr -d ' \n'); \
+ echo "$hash  /tmp/driver.tgz" | sha512sum -c -; \
+ tar xOf /tmp/driver.tgz package/bin/agent-browser > "$driver"; chmod 755 "$driver"; \
+ rm /tmp/chrome.zip /tmp/driver.tgz; "$driver" --version; "$ORCA_BROWSER_EXECUTABLE" --version
+
+# Orcad includes the optional driver in its artifact digest. Record the new
+# identity using the bundled preflight so startup still checks the entire set.
+RUN set -eu; cd /opt/orca-server/orcad; \
+    ../runtimes/*/bin/node orcad-server.js --orcad-startup-preflight "$(cat /proc/sys/kernel/random/uuid)" > /tmp/preflight.json; \
+    jq -er '.artifactVersion' /tmp/preflight.json > .version; rm /tmp/preflight.json; \
+    install -d -m 700 -o orca -g orca /home/orca/.config; \
+    mv /opt/chrome/chrome /opt/chrome/chrome-bin
+COPY --chmod=755 chromium /opt/chrome/chrome
