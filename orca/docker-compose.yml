@@ -11,6 +11,9 @@ services:
         ORCA_VERSION: v1.4.312
     restart: unless-stopped
     init: true
+    # Sandbox do Codex: wilgnne/coder-devcontainer@c17036a (runner/seccomp.json, LICENSE.moby)
+    security_opt:
+      - seccomp=./seccomp.json
     command: serve --bind 0.0.0.0 --port 6768 --pairing-address ${ORCA_PAIRING_ADDRESS:-https://orca.lab.wilgnne.dev} ${ORCA_SERVE_ARGS:-}
     environment:
       CODEX_VERSION: ${CODEX_VERSION:-latest}
