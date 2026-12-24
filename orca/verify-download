@@ -1,0 +1,42 @@
+#!/bin/sh
+# Usage: verify-download URL OUTPUT
+set -eu
+url=$1
+asset=${url##*/}
+metadata=$(mktemp)
+trap 'rm -f "$metadata"' EXIT
+fetch() {
+    curl --proto '=https' -fsSL --retry 3 "$1" -o "$2"
+}
+
+case "$asset" in
+    *.AppImage)
+        tag=${url%/*}
+        tag=${tag##*/}
+        fetch "https://api.github.com/repos/stablyai/orca/releases/tags/$tag" "$metadata"
+        digest=$(jq -ser --arg tag "$tag" --arg asset "$asset" '
+            select(length == 1) | .[0] | select(.tag_name == $tag)
+            | [.assets[] | select(.name == $asset)]
+            | select(length == 1) | .[0].digest
+            | select(test("^sha256:[0-9a-f]{64}\\z")) | .[7:]
+        ' "$metadata") || { echo "Invalid release digest for $tag/$asset" >&2; exit 1; }
+        ;;
+    *)
+        case "$asset" in
+            orca-server-*) fetch "${url%/*}/orca-server-sha256sums.txt" "$metadata" ;;
+            *) asset=$url; cp /tmp/browser.checksums "$metadata" ;;
+        esac
+        digest=$(awk -v asset="$asset" '
+            $2 == asset { count++; hash = $1; if (NF != 2) exit 1 }
+            END { if (count != 1 || hash !~ /^[0-9a-f]+$/) exit 1; print hash }
+        ' "$metadata") || { echo "Invalid checksum entry for $asset" >&2; exit 1; }
+        ;;
+esac
+
+case "$asset" in
+    */cli-linux-*.tgz) length=128; check=sha512sum ;;
+    *) length=64; check=sha256sum ;;
+esac
+[ "${#digest}" -eq "$length" ] || { echo "Invalid digest length for $asset" >&2; exit 1; }
+fetch "$url" "$2"
+printf '%s  %s\n' "$digest" "$2" | "$check" -c -
