@@ -1,0 +1,137 @@
+name: penpot
+
+x-penpot-environment: &penpot-environment
+  PENPOT_PUBLIC_URI: https://penpot.lab.wilgnne.dev
+  PENPOT_FLAGS: enable-mcp enable-secure-session-cookies disable-registration
+
+x-secret-environment: &secret-environment
+  PENPOT_SECRET_KEY: ${PENPOT_SECRET_KEY:?configure PENPOT_SECRET_KEY no Arcane}
+
+x-database-environment: &database-environment
+  PENPOT_DATABASE_URI: postgresql://penpot-postgres/penpot
+  PENPOT_DATABASE_USERNAME: penpot
+  PENPOT_DATABASE_PASSWORD: ${PENPOT_DATABASE_PASSWORD:?configure PENPOT_DATABASE_PASSWORD no Arcane}
+
+services:
+  penpot-rest-mcp:
+    build:
+      context: https://github.com/zcube/penpot-mcp-server.git#d5056a562c23514c34606b5a696319d83f5b85e3
+    command: ["sleep", "infinity"]
+    restart: unless-stopped
+    environment:
+      PENPOT_API_URL: http://penpot-frontend:8080
+      TRANSPORT: stdio
+    labels:
+      traefik.enable: "false"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "--check", "dist/index.js"]
+
+  penpot-frontend:
+    image: penpotapp/frontend:${PENPOT_VERSION:-2.20.0}
+    restart: unless-stopped
+    depends_on:
+      - penpot-backend
+      - penpot-admin-console
+      - penpot-exporter
+      - penpot-mcp
+    environment:
+      <<: *penpot-environment
+      PENPOT_ADMIN_CONSOLE_URI: http://penpot-admin-console:3000
+    volumes:
+      - penpot_assets:/opt/data/assets
+    networks:
+      - default
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.penpot.rule: Host(`penpot.lab.wilgnne.dev`)
+      traefik.http.routers.penpot.entrypoints: websecure
+      traefik.http.routers.penpot.tls: "true"
+      traefik.http.routers.penpot.service: penpot
+      traefik.http.services.penpot.loadbalancer.server.port: "8080"
+
+  penpot-backend:
+    image: penpotapp/backend:${PENPOT_VERSION:-2.20.0}
+    restart: unless-stopped
+    depends_on:
+      penpot-postgres:
+        condition: service_healthy
+      penpot-valkey:
+        condition: service_healthy
+    environment:
+      <<: [*penpot-environment, *secret-environment, *database-environment]
+      PENPOT_FLAGS: enable-mcp enable-secure-session-cookies disable-registration enable-prepl-server
+      PENPOT_PREPL_HOST: 127.0.0.1
+      PENPOT_ADMIN_CONSOLE_URI: http://penpot-admin-console:3000
+      PENPOT_REDIS_URI: redis://penpot-valkey/0
+      PENPOT_OBJECTS_STORAGE_BACKEND: fs
+      PENPOT_OBJECTS_STORAGE_FS_DIRECTORY: /opt/data/assets
+      PENPOT_TELEMETRY_ENABLED: "false"
+    volumes:
+      - penpot_assets:/opt/data/assets
+
+  penpot-admin-console:
+    image: penpotapp/admin-console:${PENPOT_VERSION:-2.20.0}
+    restart: unless-stopped
+    depends_on:
+      penpot-postgres:
+        condition: service_healthy
+    environment:
+      <<: [*penpot-environment, *secret-environment, *database-environment]
+      PENPOT_INTERNAL_URI: http://penpot-frontend:8080
+
+  penpot-exporter:
+    image: penpotapp/exporter:${PENPOT_VERSION:-2.20.0}
+    restart: unless-stopped
+    depends_on:
+      penpot-valkey:
+        condition: service_healthy
+    environment:
+      <<: [*penpot-environment, *secret-environment]
+      PENPOT_INTERNAL_URI: http://penpot-frontend:8080
+      PENPOT_REDIS_URI: redis://penpot-valkey/0
+
+  penpot-mcp:
+    image: penpotapp/mcp:${PENPOT_VERSION:-2.20.0}
+    restart: unless-stopped
+    environment:
+      PENPOT_MCP_AUTH_URI: https://penpot.lab.wilgnne.dev/api/mcp/oauth
+
+  penpot-postgres:
+    image: postgres:15
+    restart: unless-stopped
+    stop_signal: SIGINT
+    environment:
+      POSTGRES_INITDB_ARGS: --data-checksums
+      POSTGRES_DB: penpot
+      POSTGRES_USER: penpot
+      POSTGRES_PASSWORD: ${PENPOT_DATABASE_PASSWORD:?configure PENPOT_DATABASE_PASSWORD no Arcane}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "penpot", "-d", "penpot"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - penpot_postgres_v15:/var/lib/postgresql/data
+
+  penpot-valkey:
+    image: valkey/valkey:8.1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  penpot_assets:
+  penpot_postgres_v15:
+
+networks:
+  proxy:
+    external: true
+    name: proxy
