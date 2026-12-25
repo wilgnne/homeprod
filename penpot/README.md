@@ -75,3 +75,12 @@ A verificação consulta apenas equipes e omite o conteúdo. Sem PAT, o
 Penpot 2.20.0 respondeu 401. Com RPC simulado, a imagem respondeu a
 initialize, tools/list (81 ferramentas) e list_teams. A validação com PAT
 real depende de credencial autorizada e suporte a access tokens na instância.
+
+### Validação no Arcane em 2026-12-25
+
+Em b760i, os oito serviços ficaram em execução e os sete contêineres
+anteriores foram preservados. O contêiner `penpot-penpot-rest-mcp-1`
+ficou healthy sem portas publicadas. Pelo comando acima, `initialize` e
+`tools/list` passaram com 81 ferramentas. Esse teste usou um valor fictício
+apenas para iniciar o servidor, sem chamadas ao Penpot. A chamada real
+`list_teams` continua pendente por falta de PAT autorizado.
