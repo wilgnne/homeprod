@@ -15,14 +15,14 @@
   "refresh": "30s",
   "panels": [
     {
-      "id": 230,
+      "id": 246,
       "type": "stat",
-      "title": "Swarm · b760i",
+      "title": "Serviços via HTTPS e réplicas do Swarm",
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 4,
-        "h": 4
+        "w": 24,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -31,8 +31,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(((central_node_ready{host=\"b760i\"} and (time()-timestamp(central_node_ready{host=\"b760i\"}) < 90)) * (3 - 2 * (central_node_active{host=\"b760i\"} and (time()-timestamp(central_node_active{host=\"b760i\"}) < 90)))) or on() vector(2))",
-          "legendFormat": "",
+          "expr": "((central_https_success{app=\"grafana\"} and (time()-timestamp(central_https_success{app=\"grafana\"}) < 90)) or on() vector(2)) or on() vector(-1)",
+          "legendFormat": "Grafana",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "((central_https_success{app=\"litellm\"} and (time()-timestamp(central_https_success{app=\"litellm\"}) < 90)) or on() vector(2)) or on() vector(-1)",
+          "legendFormat": "LiteLLM",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "C",
+          "expr": "((central_https_success{app=\"basalt\"} and (time()-timestamp(central_https_success{app=\"basalt\"}) < 90)) or on() vector(2)) or on() vector(-1)",
+          "legendFormat": "Basalt",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "D",
+          "expr": "((min((central_tasks_running and (time()-timestamp(central_tasks_running) < 90)) >= bool (central_tasks_desired and (time()-timestamp(central_tasks_desired) < 90))) or on() vector(2))) or on() vector(-1)",
+          "legendFormat": "Réplicas",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -40,50 +64,301 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
               {
-                "value": null,
-                "color": "blue"
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "FALHA",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "OK",
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Grafana"
               }
             ]
           },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "INDISPONÍVEL",
-                  "color": "red",
-                  "index": 0
-                },
-                "1": {
-                  "text": "ATIVO",
-                  "color": "green",
-                  "index": 1
-                },
-                "2": {
-                  "text": "SEM DADOS",
-                  "color": "dark-gray",
-                  "index": 2
-                },
-                "3": {
-                  "text": "PAUSA / DRENO",
-                  "color": "orange",
-                  "index": 3
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
                 }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "FALHA",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "OK",
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "LiteLLM"
               }
-            }
-          ]
-        },
-        "overrides": []
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "FALHA",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "OK",
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Basalt"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "DÉFICIT",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "OK",
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Réplicas"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -93,21 +368,28 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
+        }
       },
-      "description": "Ready e Active no manager. Pausa ou drenagem impede receber novas tarefas."
+      "description": "Sondas HTTPS pelo b760i. Réplicas compara tarefas em execução e desejadas. N/D indica ausência de dados."
     },
     {
-      "id": 246,
+      "id": 230,
       "type": "stat",
-      "title": "Grafana · HTTPS",
+      "title": "b760i   ·   Manager",
       "gridPos": {
-        "x": 4,
-        "y": 0,
-        "w": 4,
-        "h": 4
+        "x": 0,
+        "y": 3,
+        "w": 12,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -116,8 +398,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(central_https_success{app=\"grafana\"} and (time()-timestamp(central_https_success{app=\"grafana\"}) < 90)) or on() vector(2)",
-          "legendFormat": "",
+          "expr": "((((central_node_ready{host=\"b760i\"} and (time()-timestamp(central_node_ready{host=\"b760i\"}) < 90)) * (3 - 2 * (central_node_active{host=\"b760i\"} and (time()-timestamp(central_node_active{host=\"b760i\"}) < 90)))) or on() vector(2))) or on() vector(-1)",
+          "legendFormat": "Swarm",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "(((count(max by(job)((up{host=\"b760i\",job=~\"physical|docker|host-node|host-smart|host-zfs|host-zpool-health\"} == 1) and (time()-timestamp(up{host=\"b760i\",job=~\"physical|docker|host-node|host-smart|host-zfs|host-zpool-health\"}) < 90))) == bool 6) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)) or vector(0)) or on() vector(-1)",
+          "legendFormat": "Coleta",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "C",
+          "expr": "(max(node_time_seconds{host=\"b760i\"}-node_boot_time_seconds{host=\"b760i\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)) / 3600 or on() vector(-1)",
+          "legendFormat": "Ligado",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "D",
+          "expr": "(count(count by(name)(container_memory_working_set_bytes{host=\"b760i\",job=\"docker\",name!=\"\"} and (time()-timestamp(container_memory_working_set_bytes{host=\"b760i\",job=\"docker\",name!=\"\"}) < 90)))) or on() vector(-1)",
+          "legendFormat": "Contêineres",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -125,45 +431,271 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
               {
-                "value": null,
-                "color": "blue"
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "FORA",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "ATIVO",
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "PAUSA",
+                        "color": "orange",
+                        "index": 3
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Swarm"
               }
             ]
           },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "FALHA",
-                  "color": "red",
-                  "index": 0
-                },
-                "1": {
-                  "text": "OK",
-                  "color": "green",
-                  "index": 1
-                },
-                "2": {
-                  "text": "SEM DADOS",
-                  "color": "dark-gray",
-                  "index": 2
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
                 }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "PARCIAL",
+                        "index": 0,
+                        "color": "orange"
+                      },
+                      "1": {
+                        "text": "OK",
+                        "index": 1,
+                        "color": "green"
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Coleta"
               }
-            }
-          ]
-        },
-        "overrides": []
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: h"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "text"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Ligado"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "text"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Contêineres"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -173,101 +705,28 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "HTTP 200 via Traefik a partir do b760i. Verifica o endpoint de saúde."
-    },
-    {
-      "id": 247,
-      "type": "stat",
-      "title": "LiteLLM · HTTPS",
-      "gridPos": {
-        "x": 8,
-        "y": 0,
-        "w": 4,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "(central_https_success{app=\"litellm\"} and (time()-timestamp(central_https_success{app=\"litellm\"}) < 90)) or on() vector(2)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "FALHA",
-                  "color": "red",
-                  "index": 0
-                },
-                "1": {
-                  "text": "OK",
-                  "color": "green",
-                  "index": 1
-                },
-                "2": {
-                  "text": "SEM DADOS",
-                  "color": "dark-gray",
-                  "index": 2
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
       },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "HTTP 200 via Traefik a partir do b760i. Verifica o endpoint de saúde."
+      "description": "Coleta exige sucesso nos últimos 90 s. Ligado indica horas desde o último boot."
     },
     {
       "id": 238,
       "type": "stat",
-      "title": "Swarm · x570",
+      "title": "x570   ·   Worker",
       "gridPos": {
         "x": 12,
-        "y": 0,
-        "w": 4,
-        "h": 4
+        "y": 3,
+        "w": 12,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -276,253 +735,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(((central_node_ready{host=\"x570\"} and (time()-timestamp(central_node_ready{host=\"x570\"}) < 90)) * (3 - 2 * (central_node_active{host=\"x570\"} and (time()-timestamp(central_node_active{host=\"x570\"}) < 90)))) or on() vector(2))",
-          "legendFormat": "",
+          "expr": "((((central_node_ready{host=\"x570\"} and (time()-timestamp(central_node_ready{host=\"x570\"}) < 90)) * (3 - 2 * (central_node_active{host=\"x570\"} and (time()-timestamp(central_node_active{host=\"x570\"}) < 90)))) or on() vector(2))) or on() vector(-1)",
+          "legendFormat": "Swarm",
           "instant": true,
           "range": false,
           "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "INDISPONÍVEL",
-                  "color": "red",
-                  "index": 0
-                },
-                "1": {
-                  "text": "ATIVO",
-                  "color": "green",
-                  "index": 1
-                },
-                "2": {
-                  "text": "SEM DADOS",
-                  "color": "dark-gray",
-                  "index": 2
-                },
-                "3": {
-                  "text": "PAUSA / DRENO",
-                  "color": "orange",
-                  "index": 3
-                }
-              }
-            }
-          ]
         },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Ready e Active no manager. Pausa ou drenagem impede receber novas tarefas."
-    },
-    {
-      "id": 248,
-      "type": "stat",
-      "title": "Basalt · HTTPS",
-      "gridPos": {
-        "x": 16,
-        "y": 0,
-        "w": 4,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
         {
-          "refId": "A",
-          "expr": "(central_https_success{app=\"basalt\"} and (time()-timestamp(central_https_success{app=\"basalt\"}) < 90)) or on() vector(2)",
-          "legendFormat": "",
+          "refId": "B",
+          "expr": "(((count(max by(job)((up{host=\"x570\",job=~\"physical|docker|host-node|host-smart|host-gpu\"} == 1) and (time()-timestamp(up{host=\"x570\",job=~\"physical|docker|host-node|host-smart|host-gpu\"}) < 90))) == bool 5) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)) or vector(0)) or on() vector(-1)",
+          "legendFormat": "Coleta",
           "instant": true,
           "range": false,
           "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "FALHA",
-                  "color": "red",
-                  "index": 0
-                },
-                "1": {
-                  "text": "OK",
-                  "color": "green",
-                  "index": 1
-                },
-                "2": {
-                  "text": "SEM DADOS",
-                  "color": "dark-gray",
-                  "index": 2
-                }
-              }
-            }
-          ]
         },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "HTTP 200 via Traefik a partir do b760i. Verifica o endpoint de saúde."
-    },
-    {
-      "id": 249,
-      "type": "stat",
-      "title": "Réplicas · Swarm",
-      "gridPos": {
-        "x": 20,
-        "y": 0,
-        "w": 4,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
         {
-          "refId": "A",
-          "expr": "(min((central_tasks_running and (time()-timestamp(central_tasks_running) < 90)) >= bool (central_tasks_desired and (time()-timestamp(central_tasks_desired) < 90))) or on() vector(2))",
-          "legendFormat": "",
+          "refId": "C",
+          "expr": "(max(node_time_seconds{host=\"x570\"}-node_boot_time_seconds{host=\"x570\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)) / 3600 or on() vector(-1)",
+          "legendFormat": "Ligado",
           "instant": true,
           "range": false,
           "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DÉFICIT",
-                  "color": "red",
-                  "index": 0
-                },
-                "1": {
-                  "text": "OK",
-                  "color": "green",
-                  "index": 1
-                },
-                "2": {
-                  "text": "SEM DADOS",
-                  "color": "dark-gray",
-                  "index": 2
-                }
-              }
-            }
-          ]
         },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Compara tarefas em execução com o número desejado por serviço."
-    },
-    {
-      "id": 100,
-      "type": "stat",
-      "title": "b760i  /  Manager · armazenamento",
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 6,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
         {
-          "refId": "A",
-          "expr": "((count(max by(job)((up{host=\"b760i\",job=~\"physical|docker|host-node|host-smart|host-zfs|host-zpool-health\"} == 1) and (time()-timestamp(up{host=\"b760i\",job=~\"physical|docker|host-node|host-smart|host-zfs|host-zpool-health\"}) < 90))) == bool 6) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)) or vector(0)",
-          "legendFormat": "",
+          "refId": "D",
+          "expr": "(count(count by(name)(container_memory_working_set_bytes{host=\"x570\",job=\"docker\",name!=\"\"} and (time()-timestamp(container_memory_working_set_bytes{host=\"x570\",job=\"docker\",name!=\"\"}) < 90)))) or on() vector(-1)",
+          "legendFormat": "Contêineres",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -530,98 +768,271 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "COLETA INCOMPLETA",
-                  "index": 0,
-                  "color": "orange"
-                },
-                "1": {
-                  "text": "COLETA OK",
-                  "index": 1,
-                  "color": "green"
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Exige todos os alvos com sucesso nos últimos 90 s. docker|host-node|host-smart|host-zfs|host-zpool-health. Não testa aplicações.|physical"
-    },
-    {
-      "id": 101,
-      "type": "stat",
-      "title": "Tempo ligado",
-      "gridPos": {
-        "x": 6,
-        "y": 4,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max(node_time_seconds{host=\"b760i\"}-node_boot_time_seconds{host=\"b760i\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
+          "noValue": "—",
           "color": {
             "mode": "thresholds"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "FORA",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "ATIVO",
+                        "color": "green",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "PAUSA",
+                        "color": "orange",
+                        "index": 3
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Swarm"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "PARCIAL",
+                        "index": 0,
+                        "color": "orange"
+                      },
+                      "1": {
+                        "text": "OK",
+                        "index": 1,
+                        "color": "green"
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Coleta"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: h"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "text"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Ligado"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "text"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Contêineres"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -633,268 +1044,26 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 102,
-      "type": "stat",
-      "title": "Contêineres",
-      "gridPos": {
-        "x": 9,
-        "y": 4,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count(count by(name)(container_memory_working_set_bytes{host=\"b760i\",job=\"docker\",name!=\"\"} and (time()-timestamp(container_memory_working_set_bytes{host=\"b760i\",job=\"docker\",name!=\"\"}) < 90)))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
       },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Nomes distintos observados pelo cAdvisor nos últimos 90 s."
-    },
-    {
-      "id": 112,
-      "type": "stat",
-      "title": "x570  /  Worker · inferência",
-      "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 6,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "((count(max by(job)((up{host=\"x570\",job=~\"physical|docker|host-node|host-smart|host-gpu\"} == 1) and (time()-timestamp(up{host=\"x570\",job=~\"physical|docker|host-node|host-smart|host-gpu\"}) < 90))) == bool 5) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)) or vector(0)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "COLETA INCOMPLETA",
-                  "index": 0,
-                  "color": "orange"
-                },
-                "1": {
-                  "text": "COLETA OK",
-                  "index": 1,
-                  "color": "green"
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Exige todos os alvos com sucesso nos últimos 90 s. docker|host-node|host-smart|host-gpu. Não testa aplicações.|physical"
-    },
-    {
-      "id": 113,
-      "type": "stat",
-      "title": "Tempo ligado",
-      "gridPos": {
-        "x": 18,
-        "y": 4,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max(node_time_seconds{host=\"x570\"}-node_boot_time_seconds{host=\"x570\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 114,
-      "type": "stat",
-      "title": "Contêineres",
-      "gridPos": {
-        "x": 21,
-        "y": 4,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "count(count by(name)(container_memory_working_set_bytes{host=\"x570\",job=\"docker\",name!=\"\"} and (time()-timestamp(container_memory_working_set_bytes{host=\"x570\",job=\"docker\",name!=\"\"}) < 90)))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Nomes distintos observados pelo cAdvisor nos últimos 90 s."
+      "description": "Coleta exige sucesso nos últimos 90 s. Ligado indica horas desde o último boot."
     },
     {
       "id": 103,
       "type": "stat",
-      "title": "CPU · 2 min",
+      "title": "b760i   ·   Recursos",
       "gridPos": {
         "x": 0,
-        "y": 8,
-        "w": 3,
-        "h": 4
+        "y": 6,
+        "w": 12,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -903,8 +1072,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100*(1-avg(rate(node_cpu_seconds_total{host=\"b760i\",mode=\"idle\"}[2m]))) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)",
-          "legendFormat": "",
+          "expr": "(100*(1-avg(rate(node_cpu_seconds_total{host=\"b760i\",mode=\"idle\"}[2m]))) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)) or on() vector(-1)",
+          "legendFormat": "CPU",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "(100*(1-sum(node_memory_MemAvailable_bytes{host=\"b760i\"})/sum(node_memory_MemTotal_bytes{host=\"b760i\"})) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)) or on() vector(-1)",
+          "legendFormat": "RAM",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "C",
+          "expr": "(100*(1-node_filesystem_avail_bytes{host=\"b760i\",mountpoint=\"/\"}/node_filesystem_size_bytes{host=\"b760i\",mountpoint=\"/\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)) or on() vector(-1)",
+          "legendFormat": "Disco",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "D",
+          "expr": "(max(node_hwmon_temp_celsius{host=\"b760i\",chip=~\"platform_coretemp_0|pci0000:00_0000:00:18_3\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)) or on() vector(-1)",
+          "legendFormat": "Temp. CPU",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -912,31 +1105,273 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
+          "noValue": "—",
           "color": {
             "mode": "thresholds"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "CPU"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "RAM"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Disco"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 75,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Temp. CPU"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -948,217 +1383,26 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 104,
-      "type": "stat",
-      "title": "RAM usada",
-      "gridPos": {
-        "x": 3,
-        "y": 8,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*(1-sum(node_memory_MemAvailable_bytes{host=\"b760i\"})/sum(node_memory_MemTotal_bytes{host=\"b760i\"})) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
       },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 105,
-      "type": "stat",
-      "title": "Disco · /",
-      "gridPos": {
-        "x": 6,
-        "y": 8,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*(1-node_filesystem_avail_bytes{host=\"b760i\",mountpoint=\"/\"}/node_filesystem_size_bytes{host=\"b760i\",mountpoint=\"/\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 106,
-      "type": "stat",
-      "title": "CPU · pico térmico",
-      "gridPos": {
-        "x": 9,
-        "y": 8,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max(node_hwmon_temp_celsius{host=\"b760i\",chip=~\"platform_coretemp_0|pci0000:00_0000:00:18_3\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"b760i\"})) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "celsius",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 75,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
+      "description": "CPU em 2 min, RAM usada, ocupação de / e maior temperatura entre os sensores da CPU."
     },
     {
       "id": 115,
       "type": "stat",
-      "title": "CPU · 2 min",
+      "title": "x570   ·   Recursos",
       "gridPos": {
         "x": 12,
-        "y": 8,
-        "w": 3,
-        "h": 4
+        "y": 6,
+        "w": 12,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -1167,8 +1411,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100*(1-avg(rate(node_cpu_seconds_total{host=\"x570\",mode=\"idle\"}[2m]))) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)",
-          "legendFormat": "",
+          "expr": "(100*(1-avg(rate(node_cpu_seconds_total{host=\"x570\",mode=\"idle\"}[2m]))) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)) or on() vector(-1)",
+          "legendFormat": "CPU",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "(100*(1-sum(node_memory_MemAvailable_bytes{host=\"x570\"})/sum(node_memory_MemTotal_bytes{host=\"x570\"})) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)) or on() vector(-1)",
+          "legendFormat": "RAM",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "C",
+          "expr": "(100*(1-node_filesystem_avail_bytes{host=\"x570\",mountpoint=\"/var\"}/node_filesystem_size_bytes{host=\"x570\",mountpoint=\"/var\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)) or on() vector(-1)",
+          "legendFormat": "Disco",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "D",
+          "expr": "(max(node_hwmon_temp_celsius{host=\"x570\",chip=~\"platform_coretemp_0|pci0000:00_0000:00:18_3\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)) or on() vector(-1)",
+          "legendFormat": "Temp. CPU",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -1176,31 +1444,273 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
+          "noValue": "—",
           "color": {
             "mode": "thresholds"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "CPU"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "RAM"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Disco"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 75,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Temp. CPU"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -1212,217 +1722,26 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 116,
-      "type": "stat",
-      "title": "RAM usada",
-      "gridPos": {
-        "x": 15,
-        "y": 8,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*(1-sum(node_memory_MemAvailable_bytes{host=\"x570\"})/sum(node_memory_MemTotal_bytes{host=\"x570\"})) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
       },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 117,
-      "type": "stat",
-      "title": "Disco · /var",
-      "gridPos": {
-        "x": 18,
-        "y": 8,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*(1-node_filesystem_avail_bytes{host=\"x570\",mountpoint=\"/var\"}/node_filesystem_size_bytes{host=\"x570\",mountpoint=\"/var\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 118,
-      "type": "stat",
-      "title": "CPU · pico térmico",
-      "gridPos": {
-        "x": 21,
-        "y": 8,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max(node_hwmon_temp_celsius{host=\"x570\",chip=~\"platform_coretemp_0|pci0000:00_0000:00:18_3\"}) and on() (max(time()-timestamp(node_time_seconds{host=\"x570\"})) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "celsius",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 75,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
+      "description": "CPU em 2 min, RAM usada, ocupação de /var e maior temperatura entre os sensores da CPU."
     },
     {
       "id": 107,
       "type": "stat",
-      "title": "SMART · 5 discos",
+      "title": "b760i   ·   Armazenamento",
       "gridPos": {
         "x": 0,
-        "y": 12,
-        "w": 3,
-        "h": 4
+        "y": 9,
+        "w": 12,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -1431,158 +1750,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(smartctl_device_smart_status{host=\"b760i\"} and (time()-timestamp(smartctl_device_smart_status{host=\"b760i\"}) < 90)) == bool 5) or vector(0)",
-          "legendFormat": "",
+          "expr": "((sum(smartctl_device_smart_status{host=\"b760i\"} and (time()-timestamp(smartctl_device_smart_status{host=\"b760i\"}) < 90)) == bool 5) or vector(0)) or on() vector(-1)",
+          "legendFormat": "SMART",
           "instant": true,
           "range": false,
           "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "REVISAR",
-                  "index": 0,
-                  "color": "orange"
-                },
-                "1": {
-                  "text": "OK",
-                  "index": 1,
-                  "color": "green"
-                }
-              }
-            }
-          ]
         },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Revisar se o total de discos aprovados divergir do inventário ou faltarem amostras."
-    },
-    {
-      "id": 108,
-      "type": "stat",
-      "title": "ZFS · 2 pools",
-      "gridPos": {
-        "x": 3,
-        "y": 12,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
         {
-          "refId": "A",
-          "expr": "((count((zfs_pool_health{host=\"b760i\",pool=~\"tank|scratch\"} == 0) and (time()-timestamp(zfs_pool_health{host=\"b760i\",pool=~\"tank|scratch\"}) < 90)) == bool 2) * (count((homelab_zfs_pool_data_errors{host=\"b760i\",pool=~\"tank|scratch\"} == 0) and (time()-timestamp(homelab_zfs_pool_data_errors{host=\"b760i\",pool=~\"tank|scratch\"}) < 90)) == bool 2)) or vector(0)",
-          "legendFormat": "",
+          "refId": "B",
+          "expr": "(((count((zfs_pool_health{host=\"b760i\",pool=~\"tank|scratch\"} == 0) and (time()-timestamp(zfs_pool_health{host=\"b760i\",pool=~\"tank|scratch\"}) < 90)) == bool 2) * (count((homelab_zfs_pool_data_errors{host=\"b760i\",pool=~\"tank|scratch\"} == 0) and (time()-timestamp(homelab_zfs_pool_data_errors{host=\"b760i\",pool=~\"tank|scratch\"}) < 90)) == bool 2)) or vector(0)) or on() vector(-1)",
+          "legendFormat": "ZFS",
           "instant": true,
           "range": false,
           "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "REVISAR",
-                  "index": 0,
-                  "color": "orange"
-                },
-                "1": {
-                  "text": "OK",
-                  "index": 1,
-                  "color": "green"
-                }
-              }
-            }
-          ]
         },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "tank e scratch online, sem erros de dados e com amostras recentes."
-    },
-    {
-      "id": 109,
-      "type": "stat",
-      "title": "tank · ocupado",
-      "gridPos": {
-        "x": 6,
-        "y": 12,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
         {
-          "refId": "A",
-          "expr": "100*zfs_pool_allocated_bytes{host=\"b760i\",pool=\"tank\"}/zfs_pool_size_bytes{host=\"b760i\",pool=\"tank\"} and (time()-timestamp(zfs_pool_size_bytes{host=\"b760i\",pool=\"tank\"}) < 90)",
-          "legendFormat": "",
+          "refId": "C",
+          "expr": "(100*zfs_pool_allocated_bytes{host=\"b760i\",pool=\"tank\"}/zfs_pool_size_bytes{host=\"b760i\",pool=\"tank\"} and (time()-timestamp(zfs_pool_size_bytes{host=\"b760i\",pool=\"tank\"}) < 90)) or on() vector(-1)",
+          "legendFormat": "tank",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "D",
+          "expr": "(100*zfs_pool_allocated_bytes{host=\"b760i\",pool=\"scratch\"}/zfs_pool_size_bytes{host=\"b760i\",pool=\"scratch\"} and (time()-timestamp(zfs_pool_size_bytes{host=\"b760i\",pool=\"scratch\"}) < 90)) or on() vector(-1)",
+          "legendFormat": "scratch",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -1590,31 +1783,277 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
+          "noValue": "—",
           "color": {
             "mode": "thresholds"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "REVISAR",
+                        "index": 0,
+                        "color": "orange"
+                      },
+                      "1": {
+                        "text": "OK",
+                        "index": 1,
+                        "color": "green"
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "SMART"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "REVISAR",
+                        "index": 0,
+                        "color": "orange"
+                      },
+                      "1": {
+                        "text": "OK",
+                        "index": 1,
+                        "color": "green"
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "ZFS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "tank"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "scratch"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -1626,85 +2065,26 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 110,
-      "type": "stat",
-      "title": "scratch · ocupado",
-      "gridPos": {
-        "x": 9,
-        "y": 12,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*zfs_pool_allocated_bytes{host=\"b760i\",pool=\"scratch\"}/zfs_pool_size_bytes{host=\"b760i\",pool=\"scratch\"} and (time()-timestamp(zfs_pool_size_bytes{host=\"b760i\",pool=\"scratch\"}) < 90)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
       },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
+      "description": "Cinco discos, saúde e ocupação dos dois pools."
     },
     {
       "id": 119,
       "type": "stat",
-      "title": "SMART · 2 discos",
+      "title": "x570   ·   Discos e GPU",
       "gridPos": {
         "x": 12,
-        "y": 12,
-        "w": 3,
-        "h": 4
+        "y": 9,
+        "w": 12,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -1713,8 +2093,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(smartctl_device_smart_status{host=\"x570\"} and (time()-timestamp(smartctl_device_smart_status{host=\"x570\"}) < 90)) == bool 2) or vector(0)",
-          "legendFormat": "",
+          "expr": "((sum(smartctl_device_smart_status{host=\"x570\"} and (time()-timestamp(smartctl_device_smart_status{host=\"x570\"}) < 90)) == bool 2) or vector(0)) or on() vector(-1)",
+          "legendFormat": "SMART",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "(100*nvidia_smi_utilization_gpu_ratio{host=\"x570\"} and on() (nvidia_smi_last_collect_success{host=\"x570\"} == 1 and (time()-timestamp(nvidia_smi_last_collect_success{host=\"x570\"}) < 90))) or on() vector(-1)",
+          "legendFormat": "GPU",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "C",
+          "expr": "(100*nvidia_smi_memory_used_bytes{host=\"x570\"}/nvidia_smi_memory_total_bytes{host=\"x570\"} and on() (nvidia_smi_last_collect_success{host=\"x570\"} == 1 and (time()-timestamp(nvidia_smi_last_collect_success{host=\"x570\"}) < 90))) or on() vector(-1)",
+          "legendFormat": "VRAM",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "D",
+          "expr": "(nvidia_smi_temperature_gpu{host=\"x570\"} and on() (nvidia_smi_last_collect_success{host=\"x570\"} == 1 and (time()-timestamp(nvidia_smi_last_collect_success{host=\"x570\"}) < 90))) or on() vector(-1)",
+          "legendFormat": "Temp. GPU",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -1722,98 +2126,263 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 0,
+          "noValue": "—",
           "color": {
             "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "REVISAR",
-                  "index": 0,
-                  "color": "orange"
-                },
-                "1": {
-                  "text": "OK",
-                  "index": 1,
-                  "color": "green"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
                 }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Revisar se o total de discos aprovados divergir do inventário ou faltarem amostras."
-    },
-    {
-      "id": 120,
-      "type": "stat",
-      "title": "GPU · uso",
-      "gridPos": {
-        "x": 15,
-        "y": 12,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*nvidia_smi_utilization_gpu_ratio{host=\"x570\"} and on() (nvidia_smi_last_collect_success{host=\"x570\"} == 1 and (time()-timestamp(nvidia_smi_last_collect_success{host=\"x570\"}) < 90))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+              },
               {
-                "value": null,
-                "color": "blue"
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "REVISAR",
+                        "index": 0,
+                        "color": "orange"
+                      },
+                      "1": {
+                        "text": "OK",
+                        "index": 1,
+                        "color": "green"
+                      },
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "SMART"
               }
             ]
           },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "GPU"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 95,
+                      "color": "orange"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "VRAM"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 80,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 90,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Temp. GPU"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
-        },
-        "overrides": []
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -1825,145 +2394,24 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 121,
-      "type": "stat",
-      "title": "VRAM",
-      "gridPos": {
-        "x": 18,
-        "y": 12,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*nvidia_smi_memory_used_bytes{host=\"x570\"}/nvidia_smi_memory_total_bytes{host=\"x570\"} and on() (nvidia_smi_last_collect_success{host=\"x570\"} == 1 and (time()-timestamp(nvidia_smi_last_collect_success{host=\"x570\"}) < 90))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 95,
-                "color": "orange"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
       },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
-    },
-    {
-      "id": 122,
-      "type": "stat",
-      "title": "GPU · temp.",
-      "gridPos": {
-        "x": 21,
-        "y": 12,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "nvidia_smi_temperature_gpu{host=\"x570\"} and on() (nvidia_smi_last_collect_success{host=\"x570\"} == 1 and (time()-timestamp(nvidia_smi_last_collect_success{host=\"x570\"}) < 90))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "celsius",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 80,
-                "color": "orange"
-              },
-              {
-                "value": 90,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": ""
+      "description": "Dois discos, uso da GPU e da memória de vídeo e temperatura."
     },
     {
       "id": 111,
       "type": "timeseries",
-      "title": "b760i  /  Uso de recursos",
+      "title": "b760i   ·   Uso de recursos",
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 12,
         "w": 12,
         "h": 7
       },
@@ -2026,10 +2474,10 @@
     {
       "id": 123,
       "type": "timeseries",
-      "title": "x570  /  Uso de recursos",
+      "title": "x570   ·   Uso de recursos",
       "gridPos": {
         "x": 12,
-        "y": 16,
+        "y": 12,
         "w": 12,
         "h": 7
       },
@@ -2092,12 +2540,12 @@
     {
       "id": 231,
       "type": "stat",
-      "title": "b760i · carga / CPU",
+      "title": "b760i   ·   Carga e tráfego",
       "gridPos": {
         "x": 0,
-        "y": 23,
-        "w": 3,
-        "h": 4
+        "y": 19,
+        "w": 12,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -2106,8 +2554,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(node_load5{host=\"b760i\"}) / count(node_cpu_seconds_total{mode=\"idle\",host=\"b760i\"})",
-          "legendFormat": "",
+          "expr": "(max(node_load5{host=\"b760i\"}) / count(node_cpu_seconds_total{mode=\"idle\",host=\"b760i\"})) or on() vector(-1)",
+          "legendFormat": "Carga/CPU",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "(100*rate(node_pressure_memory_waiting_seconds_total{host=\"b760i\"}[5m])) or on() vector(-1)",
+          "legendFormat": "PSI RAM",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "C",
+          "expr": "(rate(physical_bytes_total{host=\"b760i\",direction=\"rx\"}[5m])) or on() vector(-1)",
+          "legendFormat": "Recebido",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "D",
+          "expr": "(rate(physical_bytes_total{host=\"b760i\",direction=\"tx\"}[5m])) or on() vector(-1)",
+          "legendFormat": "Enviado",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -2115,31 +2587,257 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 1,
-                "color": "orange"
-              },
-              {
-                "value": 2,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
+          "noValue": "—",
           "color": {
             "mode": "thresholds"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 1,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 2,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Carga/CPU"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 1,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 5,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "PSI RAM"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Recebido"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Enviado"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -2151,201 +2849,26 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Carga de cinco minutos por CPU lógica."
-    },
-    {
-      "id": 232,
-      "type": "stat",
-      "title": "PSI · memória",
-      "gridPos": {
-        "x": 3,
-        "y": 23,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*rate(node_pressure_memory_waiting_seconds_total{host=\"b760i\"}[5m])",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 1,
-                "color": "orange"
-              },
-              {
-                "value": 5,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
       },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Tempo com pelo menos uma tarefa esperando memória."
-    },
-    {
-      "id": 233,
-      "type": "stat",
-      "title": "Recepção",
-      "gridPos": {
-        "x": 6,
-        "y": 23,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate(physical_bytes_total{host=\"b760i\",direction=\"rx\"}[5m])",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Média na interface física em cinco minutos."
-    },
-    {
-      "id": 234,
-      "type": "stat",
-      "title": "Envio",
-      "gridPos": {
-        "x": 9,
-        "y": 23,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate(physical_bytes_total{host=\"b760i\",direction=\"tx\"}[5m])",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Média na interface física em cinco minutos."
+      "description": "Carga por CPU lógica, espera por memória e tráfego médio em cinco minutos."
     },
     {
       "id": 239,
       "type": "stat",
-      "title": "x570 · carga / CPU",
+      "title": "x570   ·   Carga e tráfego",
       "gridPos": {
         "x": 12,
-        "y": 23,
-        "w": 3,
-        "h": 4
+        "y": 19,
+        "w": 12,
+        "h": 3
       },
       "datasource": {
         "type": "prometheus",
@@ -2354,8 +2877,32 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(node_load5{host=\"x570\"}) / count(node_cpu_seconds_total{mode=\"idle\",host=\"x570\"})",
-          "legendFormat": "",
+          "expr": "(max(node_load5{host=\"x570\"}) / count(node_cpu_seconds_total{mode=\"idle\",host=\"x570\"})) or on() vector(-1)",
+          "legendFormat": "Carga/CPU",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "(100*rate(node_pressure_memory_waiting_seconds_total{host=\"x570\"}[5m])) or on() vector(-1)",
+          "legendFormat": "PSI RAM",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "C",
+          "expr": "(rate(physical_bytes_total{host=\"x570\",direction=\"rx\"}[5m])) or on() vector(-1)",
+          "legendFormat": "Recebido",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        },
+        {
+          "refId": "D",
+          "expr": "(rate(physical_bytes_total{host=\"x570\",direction=\"tx\"}[5m])) or on() vector(-1)",
+          "legendFormat": "Enviado",
           "instant": true,
           "range": false,
           "interval": "30s"
@@ -2363,31 +2910,257 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 1,
-                "color": "orange"
-              },
-              {
-                "value": 2,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
+          "noValue": "—",
           "color": {
             "mode": "thresholds"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 1,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 2,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Carga/CPU"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    },
+                    {
+                      "value": 1,
+                      "color": "orange"
+                    },
+                    {
+                      "value": 5,
+                      "color": "red"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "PSI RAM"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Recebido"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              },
+              {
+                "id": "noValue",
+                "value": "Sem dados"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "blue"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Enviado"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "N/D",
+                        "color": "orange",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -2399,199 +3172,24 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Carga de cinco minutos por CPU lógica."
-    },
-    {
-      "id": 240,
-      "type": "stat",
-      "title": "PSI · memória",
-      "gridPos": {
-        "x": 15,
-        "y": 23,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100*rate(node_pressure_memory_waiting_seconds_total{host=\"x570\"}[5m])",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 21
         }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              },
-              {
-                "value": 1,
-                "color": "orange"
-              },
-              {
-                "value": 5,
-                "color": "red"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
       },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Tempo com pelo menos uma tarefa esperando memória."
-    },
-    {
-      "id": 241,
-      "type": "stat",
-      "title": "Recepção",
-      "gridPos": {
-        "x": 18,
-        "y": 23,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate(physical_bytes_total{host=\"x570\",direction=\"rx\"}[5m])",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Média na interface física em cinco minutos."
-    },
-    {
-      "id": 242,
-      "type": "stat",
-      "title": "Envio",
-      "gridPos": {
-        "x": 21,
-        "y": 23,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate(physical_bytes_total{host=\"x570\",direction=\"tx\"}[5m])",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "noValue": "Sem dados",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "blue"
-              }
-            ]
-          },
-          "decimals": 1,
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "description": "Média na interface física em cinco minutos."
+      "description": "Carga por CPU lógica, espera por memória e tráfego médio em cinco minutos."
     },
     {
       "id": 235,
       "type": "timeseries",
-      "title": "b760i  /  Pressão de recursos · PSI",
+      "title": "b760i   ·   Pressão de recursos · PSI",
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 22,
         "w": 12,
         "h": 7
       },
@@ -2634,9 +3232,9 @@
             "lineWidth": 2,
             "fillOpacity": 8,
             "showPoints": "never",
-            "spanNulls": false
+            "spanNulls": false,
+            "axisSoftMax": 5
           },
-          "max": 100,
           "decimals": 1
         },
         "overrides": []
@@ -2655,10 +3253,10 @@
     {
       "id": 243,
       "type": "timeseries",
-      "title": "x570  /  Pressão de recursos · PSI",
+      "title": "x570   ·   Pressão de recursos · PSI",
       "gridPos": {
         "x": 12,
-        "y": 27,
+        "y": 22,
         "w": 12,
         "h": 7
       },
@@ -2701,9 +3299,9 @@
             "lineWidth": 2,
             "fillOpacity": 8,
             "showPoints": "never",
-            "spanNulls": false
+            "spanNulls": false,
+            "axisSoftMax": 5
           },
-          "max": 100,
           "decimals": 1
         },
         "overrides": []
@@ -2722,10 +3320,10 @@
     {
       "id": 236,
       "type": "timeseries",
-      "title": "b760i  /  Rede física",
+      "title": "b760i   ·   Rede física",
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 29,
         "w": 12,
         "h": 7
       },
@@ -2772,10 +3370,10 @@
     {
       "id": 244,
       "type": "timeseries",
-      "title": "x570  /  Rede física",
+      "title": "x570   ·   Rede física",
       "gridPos": {
         "x": 12,
-        "y": 34,
+        "y": 29,
         "w": 12,
         "h": 7
       },
@@ -2822,11 +3420,11 @@
     {
       "id": 237,
       "type": "timeseries",
-      "title": "b760i  /  Erros e descartes · 5 min",
+      "title": "b760i   ·   Erros e descartes em 5 min",
       "gridPos": {
         "x": 0,
-        "y": 41,
-        "w": 6,
+        "y": 36,
+        "w": 12,
         "h": 7
       },
       "description": "",
@@ -2862,7 +3460,65 @@
             "showPoints": "never",
             "spanNulls": false
           },
-          "decimals": 1
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 245,
+      "type": "timeseries",
+      "title": "x570   ·   Erros e descartes em 5 min",
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 7
+      },
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(physical_errors_total{host=\"x570\"}[5m])",
+          "legendFormat": "Erros · {{direction}}",
+          "instant": false,
+          "range": true,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "increase(physical_dropped_total{host=\"x570\"}[5m])",
+          "legendFormat": "Descartes · {{direction}}",
+          "instant": false,
+          "range": true,
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -2882,10 +3538,10 @@
       "type": "timeseries",
       "title": "HTTPS · duração via b760i",
       "gridPos": {
-        "x": 6,
-        "y": 41,
-        "w": 6,
-        "h": 7
+        "x": 0,
+        "y": 43,
+        "w": 12,
+        "h": 8
       },
       "description": "",
       "datasource": {
@@ -2928,72 +3584,14 @@
       }
     },
     {
-      "id": 245,
-      "type": "timeseries",
-      "title": "x570  /  Erros e descartes · 5 min",
-      "gridPos": {
-        "x": 12,
-        "y": 41,
-        "w": 6,
-        "h": 7
-      },
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "increase(physical_errors_total{host=\"x570\"}[5m])",
-          "legendFormat": "Erros · {{direction}}",
-          "instant": false,
-          "range": true,
-          "interval": "30s"
-        },
-        {
-          "refId": "B",
-          "expr": "increase(physical_dropped_total{host=\"x570\"}[5m])",
-          "legendFormat": "Descartes · {{direction}}",
-          "instant": false,
-          "range": true,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never",
-            "spanNulls": false
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
       "id": 251,
       "type": "timeseries",
       "title": "Swarm · tarefas faltantes",
       "gridPos": {
-        "x": 18,
-        "y": 41,
-        "w": 6,
-        "h": 7
+        "x": 12,
+        "y": 43,
+        "w": 12,
+        "h": 8
       },
       "description": "",
       "datasource": {
@@ -3003,8 +3601,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "clamp_min(central_tasks_desired - central_tasks_running,0)",
-          "legendFormat": "{{service_name}}",
+          "expr": "sum(clamp_min(central_tasks_desired - central_tasks_running,0))",
+          "legendFormat": "Total em falta",
           "instant": false,
           "range": true,
           "interval": "30s"
@@ -3020,7 +3618,7 @@
             "showPoints": "never",
             "spanNulls": false
           },
-          "decimals": 1
+          "decimals": 0
         },
         "overrides": []
       },
@@ -3041,7 +3639,7 @@
       "title": "Recursos e disco · $host",
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 51,
         "w": 24,
         "h": 1
       },
@@ -3053,7 +3651,7 @@
           "title": "CPU e espera por I/O",
           "gridPos": {
             "x": 0,
-            "y": 49,
+            "y": 52,
             "w": 12,
             "h": 7
           },
@@ -3111,7 +3709,7 @@
           "title": "RAM e swap",
           "gridPos": {
             "x": 12,
-            "y": 49,
+            "y": 52,
             "w": 12,
             "h": 7
           },
@@ -3172,7 +3770,7 @@
           "title": "Uso do volume do sistema",
           "gridPos": {
             "x": 0,
-            "y": 56,
+            "y": 59,
             "w": 6,
             "h": 6
           },
@@ -3232,7 +3830,7 @@
           "title": "Leitura e escrita por dispositivo",
           "gridPos": {
             "x": 6,
-            "y": 56,
+            "y": 59,
             "w": 18,
             "h": 6
           },
@@ -3290,7 +3888,7 @@
       "title": "Contêineres · $host",
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 52,
         "w": 24,
         "h": 1
       },
@@ -3302,7 +3900,7 @@
           "title": "Containers com maior uso de CPU",
           "gridPos": {
             "x": 0,
-            "y": 50,
+            "y": 53,
             "w": 12,
             "h": 10
           },
@@ -3352,7 +3950,7 @@
           "title": "Containers com maior uso de RAM",
           "gridPos": {
             "x": 12,
-            "y": 50,
+            "y": 53,
             "w": 12,
             "h": 10
           },
@@ -3404,7 +4002,7 @@
       "title": "NVIDIA · x570",
       "gridPos": {
         "x": 0,
-        "y": 50,
+        "y": 53,
         "w": 24,
         "h": 1
       },
@@ -3416,7 +4014,7 @@
           "title": "Uso por GPU",
           "gridPos": {
             "x": 0,
-            "y": 51,
+            "y": 54,
             "w": 12,
             "h": 4
           },
@@ -3459,7 +4057,7 @@
           "title": "VRAM em uso",
           "gridPos": {
             "x": 12,
-            "y": 51,
+            "y": 54,
             "w": 12,
             "h": 4
           },
@@ -3502,7 +4100,7 @@
           "title": "Utilização da GPU",
           "gridPos": {
             "x": 0,
-            "y": 55,
+            "y": 58,
             "w": 12,
             "h": 7
           },
@@ -3550,7 +4148,7 @@
           "title": "VRAM",
           "gridPos": {
             "x": 12,
-            "y": 55,
+            "y": 58,
             "w": 12,
             "h": 7
           },
@@ -3604,7 +4202,7 @@
           "title": "Temperatura da GPU",
           "gridPos": {
             "x": 0,
-            "y": 62,
+            "y": 65,
             "w": 12,
             "h": 7
           },
@@ -3650,7 +4248,7 @@
           "title": "Consumo da GPU",
           "gridPos": {
             "x": 12,
-            "y": 62,
+            "y": 65,
             "w": 12,
             "h": 7
           },
@@ -3700,7 +4298,7 @@
       "title": "ZFS · b760i",
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 54,
         "w": 24,
         "h": 1
       },
@@ -3712,7 +4310,7 @@
           "title": "Coleta ZFS",
           "gridPos": {
             "x": 0,
-            "y": 52,
+            "y": 55,
             "w": 6,
             "h": 4
           },
@@ -3772,7 +4370,7 @@
           "title": "Estado dos pools",
           "gridPos": {
             "x": 6,
-            "y": 52,
+            "y": 55,
             "w": 18,
             "h": 4
           },
@@ -3857,7 +4455,7 @@
           "title": "Ocupação por pool",
           "gridPos": {
             "x": 0,
-            "y": 56,
+            "y": 59,
             "w": 10,
             "h": 7
           },
@@ -3905,7 +4503,7 @@
           "title": "Capacidade por pool",
           "gridPos": {
             "x": 10,
-            "y": 56,
+            "y": 59,
             "w": 14,
             "h": 7
           },
@@ -3967,7 +4565,7 @@
           "title": "Erros de dados conhecidos",
           "gridPos": {
             "x": 0,
-            "y": 63,
+            "y": 66,
             "w": 8,
             "h": 4
           },
@@ -4011,7 +4609,7 @@
           "title": "Estado por vdev",
           "gridPos": {
             "x": 8,
-            "y": 63,
+            "y": 66,
             "w": 16,
             "h": 4
           },
@@ -4054,7 +4652,7 @@
           "title": "Erros de leitura, escrita e checksum por vdev",
           "gridPos": {
             "x": 0,
-            "y": 67,
+            "y": 70,
             "w": 24,
             "h": 7
           },
@@ -4102,7 +4700,7 @@
           "title": "Estado de scrub ou resilver",
           "gridPos": {
             "x": 0,
-            "y": 74,
+            "y": 77,
             "w": 8,
             "h": 4
           },
@@ -4145,7 +4743,7 @@
           "title": "Erros da última verificação",
           "gridPos": {
             "x": 8,
-            "y": 74,
+            "y": 77,
             "w": 8,
             "h": 4
           },
@@ -4188,7 +4786,7 @@
           "title": "Verificação concluída há",
           "gridPos": {
             "x": 16,
-            "y": 74,
+            "y": 77,
             "w": 8,
             "h": 4
           },
@@ -4234,7 +4832,7 @@
       "title": "SMART · $host",
       "gridPos": {
         "x": 0,
-        "y": 52,
+        "y": 55,
         "w": 24,
         "h": 1
       },
@@ -4246,7 +4844,7 @@
           "title": "Estado geral SMART",
           "gridPos": {
             "x": 0,
-            "y": 53,
+            "y": 56,
             "w": 12,
             "h": 5
           },
@@ -4307,7 +4905,7 @@
           "title": "Histórico de erros SMART",
           "gridPos": {
             "x": 12,
-            "y": 53,
+            "y": 56,
             "w": 12,
             "h": 5
           },
@@ -4378,7 +4976,7 @@
           "title": "Temperatura dos discos",
           "gridPos": {
             "x": 0,
-            "y": 58,
+            "y": 61,
             "w": 12,
             "h": 7
           },
@@ -4425,7 +5023,7 @@
           "title": "Setores realocados, pendentes ou incorrigíveis",
           "gridPos": {
             "x": 12,
-            "y": 58,
+            "y": 61,
             "w": 12,
             "h": 7
           },
@@ -4487,7 +5085,7 @@
           "title": "Vida útil consumida do NVMe",
           "gridPos": {
             "x": 0,
-            "y": 65,
+            "y": 68,
             "w": 12,
             "h": 7
           },
@@ -4534,7 +5132,7 @@
           "title": "Erros de mídia do NVMe",
           "gridPos": {
             "x": 12,
-            "y": 65,
+            "y": 68,
             "w": 12,
             "h": 7
           },
@@ -4583,7 +5181,7 @@
       "title": "Diagnóstico · $host",
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 56,
         "w": 24,
         "h": 1
       },
@@ -4595,7 +5193,7 @@
           "title": "Coleta",
           "gridPos": {
             "x": 0,
-            "y": 54,
+            "y": 57,
             "w": 18,
             "h": 4
           },
@@ -4656,7 +5254,7 @@
           "title": "Coleta NVIDIA · x570",
           "gridPos": {
             "x": 18,
-            "y": 54,
+            "y": 57,
             "w": 6,
             "h": 4
           },
@@ -4716,7 +5314,7 @@
           "title": "Temperaturas do host",
           "gridPos": {
             "x": 0,
-            "y": 58,
+            "y": 61,
             "w": 24,
             "h": 7
           },
@@ -4743,6 +5341,56 @@
                 "showPoints": "never",
                 "spanNulls": false
               }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 310,
+          "type": "timeseries",
+          "title": "Swarm · tarefas faltantes por serviço",
+          "gridPos": {
+            "x": 0,
+            "y": 68,
+            "w": 24,
+            "h": 10
+          },
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "clamp_min(central_tasks_desired - central_tasks_running,0)",
+              "legendFormat": "{{service_name}}",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              },
+              "decimals": 1
             },
             "overrides": []
           },
@@ -4812,5 +5460,5 @@
       }
     ]
   },
-  "version": 4
+  "version": 5
 }
