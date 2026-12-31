@@ -1,0 +1,65 @@
+name: authentik
+
+x-ak-env: &ak-env
+  AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?required}
+  AUTHENTIK_POSTGRESQL__HOST: postgresql
+  AUTHENTIK_POSTGRESQL__NAME: authentik
+  AUTHENTIK_POSTGRESQL__USER: authentik
+  AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS:?required}
+  AUTHENTIK_WEB__BASE_URL: https://auth.lab.wilgnne.dev
+  AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+
+x-ak: &ak
+  image: ghcr.io/goauthentik/server:2026.11.1@sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9d
+  restart: unless-stopped
+  shm_size: 512mb
+  depends_on:
+    postgresql:
+      condition: service_healthy
+  volumes:
+    - /tank/docker/volumes/authentik/data:/data:z
+
+services:
+  postgresql:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: ${PG_PASS:?required}
+    volumes:
+      - /tank/docker/volumes/authentik/postgresql:/var/lib/postgresql/data:Z
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "authentik", "-d", "authentik"]
+      interval: 10s
+      start_period: 20s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *ak
+    command: worker
+    environment:
+      <<: *ak-env
+      AUTHENTIK_BOOTSTRAP_PASSWORD: ${AK_INITIAL_PASSWORD:-}
+    networks: [database, default]
+  server:
+    <<: *ak
+    command: server
+    environment: *ak-env
+    networks: [database, proxy]
+    labels:
+      traefik.enable: "${AK_PUBLISH:-false}"
+      traefik.docker.network: proxy
+      traefik.http.routers.authentik.rule: "Host(`auth.lab.wilgnne.dev`)"
+      traefik.http.routers.authentik.entrypoints: websecure
+      traefik.http.routers.authentik.tls: "true"
+      traefik.http.routers.authentik.service: authentik
+      traefik.http.services.authentik.loadbalancer.server.port: "9000"
+
+networks:
+  default: {}
+  database:
+    internal: true
+  proxy:
+    external: true
