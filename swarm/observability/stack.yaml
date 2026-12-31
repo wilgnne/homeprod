@@ -244,8 +244,7 @@ services:
       GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH: groups
       GF_AUTH_GENERIC_OAUTH_ALLOWED_GROUPS: grafana-users
       GF_AUTH_GENERIC_OAUTH_SKIP_ORG_ROLE_SYNC: 'true'
-      # Initial link only. Authentik pins user ID, username and email before consent.
-      GF_AUTH_OAUTH_ALLOW_INSECURE_EMAIL_LOOKUP: 'true'
+      GF_AUTH_OAUTH_ALLOW_INSECURE_EMAIL_LOOKUP: 'false'
     secrets:
     - grafana_authentik_oidc_v1
     healthcheck:
