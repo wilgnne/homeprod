@@ -58,8 +58,14 @@ services:
       traefik.http.services.authentik.loadbalancer.server.port: "9000"
 
 networks:
-  default: {}
+  default:
+    ipam:
+      config:
+        - subnet: 10.203.76.0/28
   database:
     internal: true
+    ipam:
+      config:
+        - subnet: 10.203.76.16/28
   proxy:
     external: true
