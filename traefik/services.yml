@@ -1,16 +1,15 @@
 http:
   routers:
-
-    basalt-api-swarm:
-      rule: "Host(`basalt.lab.wilgnne.dev`) && PathPrefix(`/v1/`)"
+    litellm-test:
+      rule: "Host(`litellm.lab.wilgnne.dev`) && ((Method(`GET`) && Path(`/v1/models`)) || (Method(`POST`) && Path(`/v1/chat/completions`)))"
       entryPoints: [websecure]
-      service: basalt-api-swarm
+      service: litellm-test
       tls: {}
-    basalt-web-swarm:
+
+    basalt-direct:
       rule: "Host(`basalt.lab.wilgnne.dev`)"
-      priority: 1
       entryPoints: [websecure]
-      service: basalt-web-swarm
+      service: basalt-direct
       tls: {}
     cockpit:
       rule: "Host(`cockpit.lab.wilgnne.dev`)"
@@ -20,15 +19,15 @@ http:
       tls: {}
 
   services:
+    litellm-test:
+      loadBalancer:
+        servers:
+          - url: "http://litellm_gateway:4000"
 
-    basalt-api-swarm:
+    basalt-direct:
       loadBalancer:
         servers:
           - url: "http://basalt_basalt:8080"
-    basalt-web-swarm:
-      loadBalancer:
-        servers:
-          - url: "http://basalt_console:8080"
     cockpit:
       loadBalancer:
         serversTransport: cockpit-transport
