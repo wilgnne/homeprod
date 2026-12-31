@@ -1,0 +1,307 @@
+version: '3.8'
+services:
+  host-node:
+    image: quay.io/prometheus/node-exporter:v1.13.1
+    command:
+    - --path.rootfs=/host
+    - --path.procfs=/proc
+    - --path.sysfs=/host/sys
+    - --collector.disable-defaults
+    - --collector.cpu
+    - --collector.diskstats
+    - --collector.filesystem
+    - --collector.filesystem.mount-points-include=^(/|/var)$$
+    - --collector.filesystem.fs-types-exclude=^overlay$$
+    - --collector.hwmon
+    - --collector.meminfo
+    - --collector.stat
+    - --collector.time
+    - --collector.uname
+    volumes:
+    - type: bind
+      source: /
+      target: /host
+      read_only: true
+      bind:
+        propagation: rslave
+    read_only: true
+    cap_drop:
+    - ALL
+    networks:
+    - obs-metrics
+    deploy:
+      mode: global
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128m
+    hostname: '{{.Node.Hostname}}'
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    command:
+    - --docker_only=true
+    - --disable_metrics=disk,memory_numa,tcp,udp,advtcp,sched,process,hugetlb,referenced_memory,cpu_topology,resctrl,cpuset
+    volumes:
+    - /:/rootfs:ro
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    - /sys:/sys:ro
+    - /var/lib/docker:/var/lib/docker:ro
+    - /dev/disk:/dev/disk:ro
+    - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
+    networks:
+    - obs-metrics
+    deploy:
+      mode: global
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256m
+    security_opt:
+    - label=type:homelab_cadvisor.process
+    - no-new-privileges:true
+    read_only: true
+  host-gpu:
+    image: ghcr.io/utkuozdemir/nvidia_gpu_exporter:2.2.0
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: utility
+      NVIDIA_VISIBLE_DEVICES: all
+    deploy:
+      mode: global
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128m
+      placement:
+        constraints:
+        - node.labels.gpu == nvidia
+    read_only: true
+    cap_drop:
+    - ALL
+    networks:
+    - obs-metrics
+  mimir:
+    image: grafana/mimir:3.2.7
+    user: 10001:10001
+    working_dir: /data
+    command:
+    - -config.file=/etc/mimir/config.yaml
+    - -config.expand-env=true
+    environment:
+      S3_ENDPOINT: ${S3_ENDPOINT:?configure S3_ENDPOINT}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_INSECURE: ${S3_INSECURE:-false}
+      MIMIR_S3_BUCKET_LOOKUP_TYPE: ${MIMIR_S3_BUCKET_LOOKUP_TYPE:-path}
+      MIMIR_S3_BUCKET: ${MIMIR_S3_BUCKET:?configure MIMIR_S3_BUCKET}
+      MIMIR_S3_ACCESS_KEY: ${MIMIR_S3_ACCESS_KEY:?configure MIMIR_S3_ACCESS_KEY}
+      MIMIR_S3_SECRET_KEY: ${MIMIR_S3_SECRET_KEY:?configure MIMIR_S3_SECRET_KEY}
+    networks:
+    - backend
+    deploy:
+      mode: replicated
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2g
+      placement:
+        constraints:
+        - node.hostname == b760i
+      update_config:
+        order: stop-first
+        failure_action: rollback
+    volumes:
+    - type: bind
+      source: /tank/docker/volumes/observability/mimir
+      target: /data
+    configs:
+    - source: configs-mimir-yaml
+      target: /etc/mimir/config.yaml
+  loki:
+    image: grafana/loki:3.7.11
+    user: 10001:10001
+    command:
+    - -config.file=/etc/loki/config.yaml
+    - -config.expand-env=true
+    environment:
+      S3_ENDPOINT: ${S3_ENDPOINT:?configure S3_ENDPOINT}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_INSECURE: ${S3_INSECURE:-false}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      LOKI_S3_BUCKET: ${LOKI_S3_BUCKET:?configure LOKI_S3_BUCKET}
+      LOKI_S3_ACCESS_KEY: ${LOKI_S3_ACCESS_KEY:?configure LOKI_S3_ACCESS_KEY}
+      LOKI_S3_SECRET_KEY: ${LOKI_S3_SECRET_KEY:?configure LOKI_S3_SECRET_KEY}
+    networks:
+    - backend
+    deploy:
+      mode: replicated
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1g
+      placement:
+        constraints:
+        - node.hostname == b760i
+      update_config:
+        order: stop-first
+        failure_action: rollback
+    volumes:
+    - type: bind
+      source: /tank/docker/volumes/observability/loki
+      target: /data
+    configs:
+    - source: configs-loki-yaml
+      target: /etc/loki/config.yaml
+  tempo:
+    image: grafana/tempo:3.1.1
+    user: 10001:10001
+    command:
+    - -config.file=/etc/tempo/config.yaml
+    - -config.expand-env=true
+    environment:
+      S3_ENDPOINT: ${S3_ENDPOINT:?configure S3_ENDPOINT}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_INSECURE: ${S3_INSECURE:-false}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      TEMPO_S3_BUCKET: ${TEMPO_S3_BUCKET:?configure TEMPO_S3_BUCKET}
+      TEMPO_S3_ACCESS_KEY: ${TEMPO_S3_ACCESS_KEY:?configure TEMPO_S3_ACCESS_KEY}
+      TEMPO_S3_SECRET_KEY: ${TEMPO_S3_SECRET_KEY:?configure TEMPO_S3_SECRET_KEY}
+    networks:
+    - backend
+    deploy:
+      mode: replicated
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1g
+      placement:
+        constraints:
+        - node.hostname == b760i
+      update_config:
+        order: stop-first
+        failure_action: rollback
+    volumes:
+    - type: bind
+      source: /tank/docker/volumes/observability/tempo
+      target: /var/tempo
+    configs:
+    - source: configs-tempo-yaml
+      target: /etc/tempo/config.yaml
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    user: 10001:10001
+    command:
+    - --config=/etc/otelcol/config.yaml
+    environment:
+      OTEL_INGEST_TOKENS: ${OTEL_INGEST_TOKENS:?configure OTEL_INGEST_TOKENS}
+    networks:
+    - backend
+    - obs-ingress
+    - obs-metrics
+    deploy:
+      mode: replicated
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512m
+      placement:
+        constraints:
+        - node.hostname == b760i
+      update_config:
+        order: stop-first
+        failure_action: rollback
+    volumes:
+    - type: bind
+      source: /tank/docker/volumes/observability/collector
+      target: /data
+    configs:
+    - source: configs-collector-yaml
+      target: /etc/otelcol/config.yaml
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?configure GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:3000/api/health
+      interval: 15s
+      timeout: 3s
+      retries: 8
+    networks:
+    - backend
+    - obs-ingress
+    deploy:
+      mode: replicated
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512m
+      placement:
+        constraints:
+        - node.hostname == b760i
+      update_config:
+        order: stop-first
+        failure_action: rollback
+    volumes:
+    - type: bind
+      source: /tank/docker/volumes/observability/grafana
+      target: /var/lib/grafana
+    configs:
+    - source: configs-datasources-yaml
+      target: /etc/grafana/provisioning/datasources/fleetflow.yaml
+    - source: configs-dashboards-yaml
+      target: /etc/grafana/provisioning/dashboards/host.yaml
+    - source: dashboards-host-health-json
+      target: /etc/grafana/dashboards/host-health.json
+  discovery:
+    image: python:3.14.11-alpine
+    user: 65534:65534
+    read_only: true
+    cap_drop:
+    - ALL
+    networks:
+    - obs-metrics
+    command:
+    - python
+    - -B
+    - /discover.py
+    deploy:
+      placement:
+        constraints:
+        - node.hostname == b760i
+      resources:
+        limits:
+          cpus: '0.2'
+          memory: 64m
+    configs:
+    - source: configs-discover-py
+      target: /discover.py
+networks:
+  obs-metrics:
+    external: true
+  obs-ingress:
+    external: true
+  backend:
+    driver: overlay
+configs:
+  configs-mimir-yaml:
+    file: ./configs/mimir.yaml
+  configs-loki-yaml:
+    file: ./configs/loki.yaml
+  configs-tempo-yaml:
+    file: ./configs/tempo.yaml
+  configs-collector-yaml:
+    file: ./configs/collector.yaml
+  configs-datasources-yaml:
+    file: ./configs/datasources.yaml
+  configs-dashboards-yaml:
+    file: ./configs/dashboards.yaml
+  dashboards-host-health-json:
+    file: ./dashboards/host-health.json
+  configs-discover-py:
+    file: ./configs/discover.py

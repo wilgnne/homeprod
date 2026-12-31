@@ -1,0 +1,2010 @@
+{
+  "uid": "host-health",
+  "title": "Saúde do host",
+  "description": "Uso do host, consumo por container Docker, GPU NVIDIA e saúde dos discos.",
+  "tags": [
+    "homelab",
+    "host"
+  ],
+  "schemaVersion": 41,
+  "timezone": "browser",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 35,
+      "type": "row",
+      "title": "Host",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "CPU ocupada",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{host=\"$host\",job=\"host-node\",mode=\"idle\"}[$__rate_interval])))",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Sem dados",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "orange"
+              },
+              {
+                "value": 90,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "RAM em uso",
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{host=\"$host\",job=\"host-node\"} / node_memory_MemTotal_bytes{host=\"$host\",job=\"host-node\"})",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Sem dados",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "orange"
+              },
+              {
+                "value": 90,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 41,
+      "type": "stat",
+      "title": "Containers monitorados",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by (name) (container_memory_working_set_bytes{host=\"$host\",job=\"docker\",name!=\"\"}))",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Containers Docker com amostra de memória na coleta atual. Total do host."
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Tempo ligado",
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_time_seconds{host=\"$host\",job=\"host-node\"} - node_boot_time_seconds{host=\"$host\",job=\"host-node\"}",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "CPU e espera por I/O",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 7
+      },
+      "description": "CPU ocupada inclui o tempo de espera por I/O.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{host=\"$host\",job=\"host-node\",mode=\"idle\"}[$__rate_interval])))",
+          "legendFormat": "CPU ocupada",
+          "instant": false,
+          "range": true,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "100 * avg(rate(node_cpu_seconds_total{host=\"$host\",job=\"host-node\",mode=\"iowait\"}[$__rate_interval]))",
+          "legendFormat": "Espera por I/O",
+          "instant": false,
+          "range": true,
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "RAM e swap",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_memory_MemTotal_bytes{host=\"$host\",job=\"host-node\"} - node_memory_MemAvailable_bytes{host=\"$host\",job=\"host-node\"}",
+          "legendFormat": "RAM em uso",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "node_memory_MemTotal_bytes{host=\"$host\",job=\"host-node\"}",
+          "legendFormat": "RAM total",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "node_memory_SwapTotal_bytes{host=\"$host\",job=\"host-node\"} - node_memory_SwapFree_bytes{host=\"$host\",job=\"host-node\"}",
+          "legendFormat": "Swap em uso",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "type": "row",
+      "title": "Containers Docker",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 39,
+      "type": "bargauge",
+      "title": "Containers com maior uso de CPU",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sort_desc(topk(10, sum by (name) (rate(container_cpu_usage_seconds_total{host=\"$host\",job=\"docker\",name!=\"\",name=~\"${container:regex}\"}[$__rate_interval]))))",
+          "legendFormat": "{{name}}",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "description": "Média recente em núcleos de CPU. Um núcleo equivale a 100% de uma CPU lógica. Exibe até dez containers do filtro."
+    },
+    {
+      "id": 40,
+      "type": "bargauge",
+      "title": "Containers com maior uso de RAM",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sort_desc(topk(10, sum by (name) (container_memory_working_set_bytes{host=\"$host\",job=\"docker\",name!=\"\",name=~\"${container:regex}\"})))",
+          "legendFormat": "{{name}}",
+          "instant": true,
+          "range": false,
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "description": "Memória em uso (working set) na última coleta. Exibe até dez containers do filtro."
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "GPU NVIDIA",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Uso por GPU",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(100 * nvidia_smi_utilization_gpu_ratio{host=\"$host\",job=\"host-gpu\"}) * on (instance, uuid) group_left(name, index) nvidia_smi_gpu_info{host=\"$host\",job=\"host-gpu\"}",
+          "legendFormat": "GPU {{index}} · {{name}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 42,
+      "type": "stat",
+      "title": "VRAM em uso",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(100 * nvidia_smi_memory_used_bytes{host=\"$host\",job=\"host-gpu\"} / nvidia_smi_memory_total_bytes{host=\"$host\",job=\"host-gpu\"}) * on (instance, uuid) group_left(name, index) nvidia_smi_gpu_info{host=\"$host\",job=\"host-gpu\"}",
+          "legendFormat": "GPU {{index}} · {{name}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Sem dados"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Utilização da GPU",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(100 * nvidia_smi_utilization_gpu_ratio{host=\"$host\",job=\"host-gpu\"}) * on (instance, uuid) group_left(name, index) nvidia_smi_gpu_info{host=\"$host\",job=\"host-gpu\"}",
+          "legendFormat": "GPU {{index}} · {{name}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "VRAM",
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(nvidia_smi_memory_used_bytes{host=\"$host\",job=\"host-gpu\"}) * on (instance, uuid) group_left(name, index) nvidia_smi_gpu_info{host=\"$host\",job=\"host-gpu\"}",
+          "legendFormat": "GPU {{index}} · {{name}} · em uso",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "(nvidia_smi_memory_total_bytes{host=\"$host\",job=\"host-gpu\"}) * on (instance, uuid) group_left(name, index) nvidia_smi_gpu_info{host=\"$host\",job=\"host-gpu\"}",
+          "legendFormat": "GPU {{index}} · {{name}} · total",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Temperatura da GPU",
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(nvidia_smi_temperature_gpu{host=\"$host\",job=\"host-gpu\"}) * on (instance, uuid) group_left(name, index) nvidia_smi_gpu_info{host=\"$host\",job=\"host-gpu\"}",
+          "legendFormat": "GPU {{index}} · {{name}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Consumo da GPU",
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Disponível nas GPUs que reportam potência.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(nvidia_smi_power_draw_watts{host=\"$host\",job=\"host-gpu\"}) * on (instance, uuid) group_left(name, index) nvidia_smi_gpu_info{host=\"$host\",job=\"host-gpu\"}",
+          "legendFormat": "GPU {{index}} · {{name}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 37,
+      "type": "row",
+      "title": "Uso de disco",
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Uso de /",
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - node_filesystem_avail_bytes{host=\"$host\",job=\"host-node\",mountpoint=~\"/|/var\"} / node_filesystem_size_bytes{host=\"$host\",job=\"host-node\",mountpoint=~\"/|/var\"})",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Sem dados",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "orange"
+              },
+              {
+                "value": 90,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Leitura e escrita por dispositivo",
+      "gridPos": {
+        "x": 6,
+        "y": 43,
+        "w": 18,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_disk_read_bytes_total{host=\"$host\",job=\"host-node\"}[$__rate_interval])",
+          "legendFormat": "{{device}} · leitura",
+          "instant": false,
+          "range": true,
+          "interval": "30s"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_disk_written_bytes_total{host=\"$host\",job=\"host-node\"}[$__rate_interval])",
+          "legendFormat": "{{device}} · escrita",
+          "instant": false,
+          "range": true,
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "Pools ZFS e verificações",
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 11,
+          "type": "stat",
+          "title": "Coleta ZFS",
+          "gridPos": {
+            "x": 0,
+            "y": 50,
+            "w": 6,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "zfs_scrape_collector_success{host=\"$host\",job=\"host-zfs\",collector=\"pool\"}",
+              "legendFormat": "",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Falhou",
+                      "color": "red",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "OK",
+                      "color": "green",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 12,
+          "type": "stat",
+          "title": "Estado dos pools",
+          "gridPos": {
+            "x": 6,
+            "y": 50,
+            "w": 18,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "zfs_pool_health{host=\"$host\",job=\"host-zfs\"}",
+              "legendFormat": "{{pool}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "ONLINE",
+                      "color": "green",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "DEGRADED",
+                      "color": "orange",
+                      "index": 1
+                    },
+                    "2": {
+                      "text": "FAULTED",
+                      "color": "red",
+                      "index": 2
+                    },
+                    "3": {
+                      "text": "OFFLINE",
+                      "color": "red",
+                      "index": 3
+                    },
+                    "4": {
+                      "text": "UNAVAIL",
+                      "color": "red",
+                      "index": 4
+                    },
+                    "5": {
+                      "text": "REMOVED",
+                      "color": "red",
+                      "index": 5
+                    },
+                    "6": {
+                      "text": "SUSPENDED",
+                      "color": "red",
+                      "index": 6
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name"
+          }
+        },
+        {
+          "id": 13,
+          "type": "timeseries",
+          "title": "Ocupação por pool",
+          "gridPos": {
+            "x": 0,
+            "y": 54,
+            "w": 10,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "100 * zfs_pool_allocated_bytes{host=\"$host\",job=\"host-zfs\"} / zfs_pool_size_bytes{host=\"$host\",job=\"host-zfs\"}",
+              "legendFormat": "{{pool}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              },
+              "max": 100
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 14,
+          "type": "timeseries",
+          "title": "Capacidade por pool",
+          "gridPos": {
+            "x": 10,
+            "y": 54,
+            "w": 14,
+            "h": 7
+          },
+          "description": "Capacidade física reportada pelo zpool. Quotas e espaço utilizável por dataset podem diferir.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "zfs_pool_allocated_bytes{host=\"$host\",job=\"host-zfs\"}",
+              "legendFormat": "{{pool}} · alocado",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "B",
+              "expr": "zfs_pool_free_bytes{host=\"$host\",job=\"host-zfs\"}",
+              "legendFormat": "{{pool}} · livre",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "C",
+              "expr": "zfs_pool_size_bytes{host=\"$host\",job=\"host-zfs\"}",
+              "legendFormat": "{{pool}} · total",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "min": 0,
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 22,
+          "type": "stat",
+          "title": "Erros de dados conhecidos",
+          "gridPos": {
+            "x": 0,
+            "y": 61,
+            "w": 8,
+            "h": 4
+          },
+          "description": "Um pool ONLINE também pode ter erros de dados registrados.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "homelab_zfs_pool_data_errors{host=\"$host\",job=\"host-zpool-health\"}",
+              "legendFormat": "{{pool}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 23,
+          "type": "stat",
+          "title": "Estado por vdev",
+          "gridPos": {
+            "x": 8,
+            "y": 61,
+            "w": 16,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "homelab_zfs_vdev_state{host=\"$host\",job=\"host-zpool-health\"}",
+              "legendFormat": "{{pool}} · {{vdev}} · {{state}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "name"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 24,
+          "type": "timeseries",
+          "title": "Erros de leitura, escrita e checksum por vdev",
+          "gridPos": {
+            "x": 0,
+            "y": 65,
+            "w": 24,
+            "h": 7
+          },
+          "description": "Contagens reportadas pelo ZFS. Podem voltar a zero após zpool clear.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "homelab_zfs_vdev_errors{host=\"$host\",job=\"host-zpool-health\"}",
+              "legendFormat": "{{pool}} · {{vdev}} · {{kind}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 25,
+          "type": "stat",
+          "title": "Estado de scrub ou resilver",
+          "gridPos": {
+            "x": 0,
+            "y": 72,
+            "w": 8,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "homelab_zfs_scan_state{host=\"$host\",job=\"host-zpool-health\"}",
+              "legendFormat": "{{pool}} · {{scan}} · {{state}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "name"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 26,
+          "type": "stat",
+          "title": "Erros da última verificação",
+          "gridPos": {
+            "x": 8,
+            "y": 72,
+            "w": 8,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "homelab_zfs_scan_errors{host=\"$host\",job=\"host-zpool-health\"}",
+              "legendFormat": "{{pool}} · {{scan}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados"
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 27,
+          "type": "stat",
+          "title": "Verificação concluída há",
+          "gridPos": {
+            "x": 16,
+            "y": 72,
+            "w": 8,
+            "h": 4
+          },
+          "description": "Tempo desde o fim do último scrub ou resilver reportado, quando já concluído.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "time() - homelab_zfs_scan_end_timestamp_seconds{host=\"$host\",job=\"host-zpool-health\"}",
+              "legendFormat": "{{pool}} · {{scan}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "noValue": "Sem dados"
+            },
+            "overrides": []
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "row",
+      "title": "Saúde dos discos · SMART",
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 29,
+          "type": "stat",
+          "title": "Estado geral SMART",
+          "gridPos": {
+            "x": 0,
+            "y": 51,
+            "w": 12,
+            "h": 5
+          },
+          "description": "Resultado geral informado pelo disco. Consulte também os atributos e o log de erros.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "smartctl_device_smart_status{host=\"$host\",job=\"host-smart\"}",
+              "legendFormat": "{{device}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Falhou",
+                      "color": "red",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "OK",
+                      "color": "green",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 30,
+          "type": "stat",
+          "title": "Histórico de erros SMART",
+          "gridPos": {
+            "x": 12,
+            "y": 51,
+            "w": 12,
+            "h": 5
+          },
+          "description": "Bits 5 e 6 do código do smartctl, referentes ao histórico de atributos e ao log de erros.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "floor(smartctl_device_smartctl_exit_status{host=\"$host\",job=\"host-smart\"} / 32) % 4",
+              "legendFormat": "{{device}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Sem registro",
+                      "color": "green",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Atributo abaixo do limite no passado",
+                      "color": "orange",
+                      "index": 1
+                    },
+                    "2": {
+                      "text": "Log de erros com registros",
+                      "color": "orange",
+                      "index": 2
+                    },
+                    "3": {
+                      "text": "Limite e log de erros",
+                      "color": "orange",
+                      "index": 3
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 31,
+          "type": "timeseries",
+          "title": "Temperatura dos discos",
+          "gridPos": {
+            "x": 0,
+            "y": 56,
+            "w": 12,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "smartctl_device_temperature{host=\"$host\",job=\"host-smart\",temperature_type=\"current\"}",
+              "legendFormat": "{{device}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "noValue": "Sem dados",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 32,
+          "type": "timeseries",
+          "title": "Setores realocados, pendentes ou incorrigíveis",
+          "gridPos": {
+            "x": 12,
+            "y": 56,
+            "w": 12,
+            "h": 7
+          },
+          "description": "Atributos ATA 5, 197 e 198, quando reportados pelo disco.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "smartctl_device_attribute{host=\"$host\",job=\"host-smart\",attribute_value_type=\"raw\",attribute_id=\"5\"}",
+              "legendFormat": "{{device}} · realocados",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "B",
+              "expr": "smartctl_device_attribute{host=\"$host\",job=\"host-smart\",attribute_value_type=\"raw\",attribute_id=\"197\"}",
+              "legendFormat": "{{device}} · pendentes",
+              "instant": false,
+              "range": true
+            },
+            {
+              "refId": "C",
+              "expr": "smartctl_device_attribute{host=\"$host\",job=\"host-smart\",attribute_value_type=\"raw\",attribute_id=\"198\"}",
+              "legendFormat": "{{device}} · incorrigíveis",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 33,
+          "type": "timeseries",
+          "title": "Vida útil consumida do NVMe",
+          "gridPos": {
+            "x": 0,
+            "y": 63,
+            "w": 12,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "smartctl_device_percentage_used{host=\"$host\",job=\"host-smart\"}",
+              "legendFormat": "{{device}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "noValue": "Sem dados",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 34,
+          "type": "timeseries",
+          "title": "Erros de mídia do NVMe",
+          "gridPos": {
+            "x": 12,
+            "y": 63,
+            "w": 12,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "smartctl_device_media_errors{host=\"$host\",job=\"host-smart\"}",
+              "legendFormat": "{{device}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          }
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "row",
+      "title": "Diagnóstico da coleta",
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "Coleta",
+          "gridPos": {
+            "x": 0,
+            "y": 52,
+            "w": 18,
+            "h": 4
+          },
+          "description": "Disponibilidade dos endpoints. ZFS, NVIDIA e SMART exigem os perfis correspondentes.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "up{host=\"$host\",job=~\"docker|host-(node|zfs|gpu|zpool-health|smart)\"}",
+              "legendFormat": "{{job}}",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Indisponível",
+                      "color": "red",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "OK",
+                      "color": "green",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name"
+          }
+        },
+        {
+          "id": 16,
+          "type": "stat",
+          "title": "Coleta NVIDIA",
+          "gridPos": {
+            "x": 18,
+            "y": 52,
+            "w": 6,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "nvidia_smi_last_collect_success{host=\"$host\",job=\"host-gpu\"}",
+              "legendFormat": "",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "noValue": "Sem dados",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Falhou",
+                      "color": "red",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "OK",
+                      "color": "green",
+                      "index": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 8,
+          "type": "timeseries",
+          "title": "Temperaturas do host",
+          "gridPos": {
+            "x": 0,
+            "y": 56,
+            "w": 24,
+            "h": 7
+          },
+          "description": "Sensores de temperatura que o kernel expõe via hwmon.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "node_hwmon_temp_celsius{host=\"$host\",job=\"host-node\"}",
+              "legendFormat": "{{chip}} · {{sensor}}",
+              "instant": false,
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "query",
+        "name": "host",
+        "label": "Host",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir"
+        },
+        "query": {
+          "query": "label_values(node_uname_info{job=\"host-node\"}, host)",
+          "refId": "A"
+        },
+        "current": {
+          "text": "b760i",
+          "value": "b760i"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "type": "query",
+        "name": "container",
+        "label": "Container",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir"
+        },
+        "query": {
+          "query": "label_values(container_memory_working_set_bytes{host=\"$host\",job=\"docker\",name!=\"\"}, name)",
+          "refId": "A"
+        },
+        "definition": "label_values(container_memory_working_set_bytes{host=\"$host\",job=\"docker\",name!=\"\"}, name)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "Todos",
+          "value": "$__all"
+        },
+        "sort": 5,
+        "options": []
+      }
+    ]
+  },
+  "version": 1
+}

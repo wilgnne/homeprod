@@ -1,0 +1,39 @@
+server:
+  http_listen_port: 3200
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        http:
+          endpoint: 0.0.0.0:4318
+
+storage:
+  trace:
+    backend: s3
+    s3:
+      endpoint: "${S3_ENDPOINT}"
+      region: "${S3_REGION}"
+      forcepathstyle: ${S3_FORCE_PATH_STYLE}
+      bucket: "${TEMPO_S3_BUCKET}"
+      access_key: "${TEMPO_S3_ACCESS_KEY}"
+      secret_key: "${TEMPO_S3_SECRET_KEY}"
+      insecure: ${S3_INSECURE}
+    wal:
+      path: /var/tempo/wal
+
+backend_scheduler:
+  local_work_path: /var/tempo/scheduler
+
+live_store:
+  shutdown_marker_dir: /var/tempo/live-store/shutdown-marker
+  wal:
+    path: /var/tempo/live-store/traces
+
+overrides:
+  defaults:
+    compaction:
+      block_retention: 336h
+
+usage_report:
+  reporting_enabled: false

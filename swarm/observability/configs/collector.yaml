@@ -1,0 +1,159 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  bearertokenauth:
+    tokens: ${env:OTEL_INGEST_TOKENS}
+  file_storage:
+    directory: /data
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+        auth:
+          authenticator: bearertokenauth
+  prometheus:
+    config:
+      scrape_configs:
+      - job_name: observability
+        scrape_interval: 30s
+        static_configs:
+        - targets:
+          - mimir:8080
+          - loki:3100
+          - tempo:3200
+      - job_name: host-node
+        scrape_interval: 30s
+        http_sd_configs:
+        - url: http://observability_discovery:8090/host-node
+          refresh_interval: 30s
+      - job_name: host-zfs
+        scrape_interval: 30s
+        static_configs:
+        - targets:
+          - b760i-host-zfs:9134
+          labels:
+            host: b760i
+            instance: b760i
+      - job_name: host-gpu
+        scrape_interval: 30s
+        scrape_timeout: 15s
+        http_sd_configs:
+        - url: http://observability_discovery:8090/host-gpu
+          refresh_interval: 30s
+      - job_name: host-zpool-health
+        scrape_interval: 30s
+        static_configs:
+        - targets:
+          - b760i-host-zpool-health:9135
+          labels:
+            host: b760i
+            instance: b760i
+      - job_name: host-smart
+        scrape_interval: 30s
+        static_configs:
+        - targets:
+          - b760i-host-smart:9633
+          labels:
+            host: b760i
+            instance: b760i
+        - targets:
+          - x570-host-smart:9633
+          labels:
+            host: x570
+            instance: x570
+        metric_relabel_configs:
+        - source_labels:
+          - __name__
+          regex: up|smartctl_device_(smart_status|smartctl_exit_status|temperature|attribute|percentage_used|media_errors|critical_warning)
+          action: keep
+      - job_name: docker
+        scrape_interval: 30s
+        http_sd_configs:
+        - url: http://observability_discovery:8090/cadvisor
+          refresh_interval: 30s
+  prometheus/collector_internal:
+    config:
+      scrape_configs:
+      - job_name: collector-internal
+        scrape_interval: 30s
+        static_configs:
+        - targets:
+          - 127.0.0.1:8888
+        metric_relabel_configs:
+        - source_labels:
+          - __name__
+          - exporter
+          regex: (up|otelcol_receiver_refused_log_records|otelcol_processor_memory_limiter_refused_log_records);|otelcol_exporter_(queue_(size|capacity)|(enqueue|send)_failed_log_records);otlp_http/loki
+          action: keep
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 384
+    spike_limit_mib: 96
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+    send_batch_max_size: 1024
+exporters:
+  otlp_http/mimir:
+    endpoint: http://mimir:8080/otlp
+    sending_queue: &id001
+      storage: file_storage
+      queue_size: 1000
+  otlp_http/mimir_internal:
+    endpoint: http://mimir:8080/otlp
+    sending_queue:
+      num_consumers: 1
+      queue_size: 20
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+    sending_queue: *id001
+  otlp_http/tempo:
+    endpoint: http://tempo:4318
+    sending_queue: *id001
+service:
+  telemetry:
+    metrics:
+      readers:
+      - pull:
+          exporter:
+            prometheus:
+              host: 127.0.0.1
+              port: 8888
+              without_type_suffix: true
+  extensions:
+  - health_check
+  - bearertokenauth
+  - file_storage
+  pipelines:
+    metrics:
+      receivers:
+      - otlp
+      - prometheus
+      processors:
+      - memory_limiter
+      - batch
+      exporters:
+      - otlp_http/mimir
+    metrics/collector_internal:
+      receivers:
+      - prometheus/collector_internal
+      exporters:
+      - otlp_http/mimir_internal
+    logs:
+      receivers:
+      - otlp
+      processors:
+      - memory_limiter
+      - batch
+      exporters:
+      - otlp_http/loki
+    traces:
+      receivers:
+      - otlp
+      processors:
+      - memory_limiter
+      - batch
+      exporters:
+      - otlp_http/tempo

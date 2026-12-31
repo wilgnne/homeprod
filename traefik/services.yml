@@ -1,5 +1,17 @@
 http:
   routers:
+    obs-collector:
+      rule: "Host(`otel.lab.wilgnne.dev`)"
+      priority: 10
+      entryPoints: [websecure]
+      service: obs-collector
+      tls: {}
+    obs-grafana:
+      rule: "Host(`grafana.lab.wilgnne.dev`)"
+      priority: 10
+      entryPoints: [websecure]
+      service: obs-grafana
+      tls: {}
     litellm-root:
       rule: "Host(`litellm.lab.wilgnne.dev`) && Path(`/`) && (Method(`GET`) || Method(`HEAD`))"
       entryPoints: [websecure]
@@ -32,6 +44,14 @@ http:
         permanent: false
 
   services:
+    obs-collector:
+      loadBalancer:
+        servers:
+          - url: "http://observability_collector:4318"
+    obs-grafana:
+      loadBalancer:
+        servers:
+          - url: "http://observability_grafana:3000"
     litellm:
       loadBalancer:
         servers:
