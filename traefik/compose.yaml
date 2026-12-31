@@ -62,9 +62,13 @@ services:
       - "traefik.http.routers.dashboard.rule=Host(`traefik.lab.wilgnne.dev`)"
       - "traefik.http.routers.dashboard.entrypoints=websecure"
       - "traefik.http.routers.dashboard.service=api@internal"
-      - "traefik.http.routers.dashboard.middlewares=auth"
-      - "traefik.http.middlewares.auth.basicauth.users=${DASHBOARD_AUTH}"
-      
+      - "traefik.http.routers.dashboard.middlewares=dashboard-sso"
+      - "traefik.http.middlewares.dashboard-sso.forwardauth.address=http://authentik-server-1:9000/outpost.goauthentik.io/auth/traefik"
+      - "traefik.http.middlewares.dashboard-sso.forwardauth.trustForwardHeader=true"
+      - "traefik.http.routers.dashboard-outpost.rule=Host(`traefik.lab.wilgnne.dev`) && PathPrefix(`/outpost.goauthentik.io/`)"
+      - "traefik.http.routers.dashboard-outpost.entrypoints=websecure"
+      - "traefik.http.routers.dashboard-outpost.service=authentik@docker"
+
       # ── Global WebSocket middleware (reuse on any service) ───────────────
       # Preserves the Upgrade/Connection headers that Traefik would otherwise
       # strip as hop-by-hop, which breaks the WS handshake.
