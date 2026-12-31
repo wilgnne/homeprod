@@ -1,0 +1,89 @@
+services:
+  host-smart:
+    image: prometheuscommunity/smartctl-exporter:v0.15.0
+    cpus: 0.25
+    mem_limit: 128m
+    user: 0:0
+    command:
+    - --smartctl.interval=2m
+    - --smartctl.powermode-check=standby
+    - --smartctl.device=/dev/sda
+    - --smartctl.device=/dev/sdb
+    - --smartctl.device=/dev/sdc
+    - --smartctl.device=/dev/sdd
+    - --smartctl.device=/dev/nvme0
+    devices:
+    - /dev/sda:/dev/sda:r
+    - /dev/sdb:/dev/sdb:r
+    - /dev/sdc:/dev/sdc:r
+    - /dev/sdd:/dev/sdd:r
+    - /dev/nvme0:/dev/nvme0:r
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - SYS_RAWIO
+    - SYS_ADMIN
+    security_opt:
+    - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      obs-metrics:
+        aliases:
+        - b760i-host-smart
+  host-zfs:
+    image: ghcr.io/pdf/zfs_exporter:v2.5.2
+    cpus: 0.25
+    mem_limit: 128m
+    command:
+    - --no-collector.dataset-filesystem
+    - --no-collector.dataset-volume
+    - --properties.pool=allocated,free,health,size
+    devices:
+    - /dev/zfs:/dev/zfs:rw
+    volumes:
+    - /:/host:ro,rslave
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - SYS_CHROOT
+    - SETUID
+    - SETGID
+    security_opt:
+    - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      obs-metrics:
+        aliases:
+        - b760i-host-zfs
+  host-zpool-health:
+    image: python:3.14.11-alpine
+    cpus: 0.25
+    mem_limit: 128m
+    command:
+    - python
+    - -B
+    - /probe/zpool-health.py
+    devices:
+    - /dev/zfs:/dev/zfs:rw
+    volumes:
+    - /:/host:ro,rslave
+    - ./zpool-health.py:/probe/zpool-health.py:ro
+    read_only: true
+    cap_drop:
+    - ALL
+    cap_add:
+    - SYS_CHROOT
+    - SETUID
+    - SETGID
+    security_opt:
+    - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      obs-metrics:
+        aliases:
+        - b760i-host-zpool-health
+networks:
+  obs-metrics:
+    external: true
