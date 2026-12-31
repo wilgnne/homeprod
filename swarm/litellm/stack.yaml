@@ -1,0 +1,69 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/litellm-db
+      POSTGRES_USER: litellm
+      POSTGRES_DB: litellm
+    secrets: [litellm-db]
+    networks: [private]
+    volumes: [pg:/var/lib/postgresql/data]
+    deploy:
+      placement:
+        constraints: [node.hostname == b760i]
+  gateway:
+    image: ghcr.io/berriai/litellm@sha256:3da50b8ad7c69c7188b1da1bde3c42f0b60d87abdf4d931a374e916dfc041c31
+    networks: [private, basalt-internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 4
+      start_period: 90s
+    configs:
+      - source: config-v3
+        target: /app/basalt.yaml
+    secrets: [litellm-db,litellm-master,litellm-salt,basalt-api-key,litellm-ui-password]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export PROXY_BASE_URL=https://litellm.lab.wilgnne.dev
+        export UI_USERNAME=admin
+        export UI_PASSWORD=$$(cat /run/secrets/litellm-ui-password)
+        export LITELLM_MASTER_KEY=$$(cat /run/secrets/litellm-master)
+        export LITELLM_SALT_KEY=$$(cat /run/secrets/litellm-salt)
+        export BASALT_API_KEY=$$(cat /run/secrets/basalt-api-key)
+        export DATABASE_URL="postgresql://litellm:$$(cat /run/secrets/litellm-db)@litellm_db:5432/litellm"
+        export LITELLM_LOCAL_MODEL_COST_MAP=True
+        exec /app/docker-entrypoint.sh proxy --config /app/basalt.yaml --port 4000
+    deploy:
+      update_config:
+        order: start-first
+        failure_action: rollback
+      placement:
+        constraints: [node.hostname == b760i]
+      restart_policy:
+        delay: 10s
+networks:
+  private:
+    internal: true
+  basalt-internal:
+    external: true
+volumes:
+  pg: {}
+configs:
+  config-v3:
+    file: ./config.yaml
+secrets:
+  basalt-api-key:
+    external: true
+  litellm-master:
+    external: true
+  litellm-db:
+    external: true
+  litellm-salt:
+    external: true
+  litellm-ui-password:
+    external: true

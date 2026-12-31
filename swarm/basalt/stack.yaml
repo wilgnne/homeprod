@@ -1,0 +1,66 @@
+version: '3.8'
+services:
+  basalt:
+    image: homeprod/basalt:0.7.3-cuda13-r1
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      NVIDIA_VISIBLE_DEVICES: all
+    volumes:
+    - weights:/models:ro
+    configs:
+    - source: basalt-config-qwen2-v1
+      target: /etc/basalt.json
+    secrets:
+    - basalt-api-key
+    command:
+    - serve
+    - --config
+    - /etc/basalt.json
+    - --api-key-file
+    - /run/secrets/basalt-api-key
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - --silent
+      - --show-error
+      - --max-time
+      - '4'
+      - --output
+      - /dev/null
+      - --header
+      - 'Host: basalt.lab.wilgnne.dev'
+      - http://127.0.0.1:8080/health
+      interval: 30s
+      timeout: 5s
+      retries: 4
+      start_period: 1m
+    networks:
+    - basalt-internal
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+        - node.hostname == x570
+        - node.labels.gpu == nvidia
+      restart_policy:
+        condition: any
+        delay: 10s
+      update_config:
+        order: stop-first
+        failure_action: rollback
+        monitor: 90s
+configs:
+  basalt-config-qwen2-v1:
+    file: ./basalt.json
+secrets:
+  basalt-api-key:
+    external: true
+networks:
+  basalt-internal:
+    external: true
+volumes:
+  weights:
+    external: true
+    name: basalt_weights
