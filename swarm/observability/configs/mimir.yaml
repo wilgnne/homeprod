@@ -48,6 +48,7 @@ ruler:
   rule_path: /data/ruler
 
 limits:
+  out_of_order_time_window: 5m
   compactor_blocks_retention_period: 30d
 
 usage_stats:
