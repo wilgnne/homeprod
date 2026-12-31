@@ -15,379 +15,12 @@
   "refresh": "30s",
   "panels": [
     {
-      "id": 246,
-      "type": "stat",
-      "title": "Serviços via HTTPS e réplicas do Swarm",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 24,
-        "h": 3
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "((central_https_success{app=\"grafana\"} and (time()-timestamp(central_https_success{app=\"grafana\"}) < 90)) or on() vector(2)) or on() vector(-1)",
-          "legendFormat": "Grafana",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        },
-        {
-          "refId": "B",
-          "expr": "((central_https_success{app=\"litellm\"} and (time()-timestamp(central_https_success{app=\"litellm\"}) < 90)) or on() vector(2)) or on() vector(-1)",
-          "legendFormat": "LiteLLM",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        },
-        {
-          "refId": "C",
-          "expr": "((central_https_success{app=\"basalt\"} and (time()-timestamp(central_https_success{app=\"basalt\"}) < 90)) or on() vector(2)) or on() vector(-1)",
-          "legendFormat": "Basalt",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        },
-        {
-          "refId": "D",
-          "expr": "((min((central_tasks_running and (time()-timestamp(central_tasks_running) < 90)) >= bool (central_tasks_desired and (time()-timestamp(central_tasks_desired) < 90))) or on() vector(2))) or on() vector(-1)",
-          "legendFormat": "Réplicas",
-          "instant": true,
-          "range": false,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "—",
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "A"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "short"
-              },
-              {
-                "id": "noValue",
-                "value": "Sem dados"
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "value": null,
-                      "color": "blue"
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "FALHA",
-                        "color": "red",
-                        "index": 0
-                      },
-                      "1": {
-                        "text": "OK",
-                        "color": "green",
-                        "index": 1
-                      },
-                      "2": {
-                        "text": "N/D",
-                        "color": "orange",
-                        "index": 2
-                      },
-                      "-1": {
-                        "text": "N/D",
-                        "color": "orange",
-                        "index": 9
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "displayName",
-                "value": "Grafana"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "B"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "short"
-              },
-              {
-                "id": "noValue",
-                "value": "Sem dados"
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "value": null,
-                      "color": "blue"
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "FALHA",
-                        "color": "red",
-                        "index": 0
-                      },
-                      "1": {
-                        "text": "OK",
-                        "color": "green",
-                        "index": 1
-                      },
-                      "2": {
-                        "text": "N/D",
-                        "color": "orange",
-                        "index": 2
-                      },
-                      "-1": {
-                        "text": "N/D",
-                        "color": "orange",
-                        "index": 9
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "displayName",
-                "value": "LiteLLM"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "C"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "short"
-              },
-              {
-                "id": "noValue",
-                "value": "Sem dados"
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "value": null,
-                      "color": "blue"
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "FALHA",
-                        "color": "red",
-                        "index": 0
-                      },
-                      "1": {
-                        "text": "OK",
-                        "color": "green",
-                        "index": 1
-                      },
-                      "2": {
-                        "text": "N/D",
-                        "color": "orange",
-                        "index": 2
-                      },
-                      "-1": {
-                        "text": "N/D",
-                        "color": "orange",
-                        "index": 9
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "displayName",
-                "value": "Basalt"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "D"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "short"
-              },
-              {
-                "id": "noValue",
-                "value": "Sem dados"
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "value": null,
-                      "color": "blue"
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "DÉFICIT",
-                        "color": "red",
-                        "index": 0
-                      },
-                      "1": {
-                        "text": "OK",
-                        "color": "green",
-                        "index": 1
-                      },
-                      "2": {
-                        "text": "N/D",
-                        "color": "orange",
-                        "index": 2
-                      },
-                      "-1": {
-                        "text": "N/D",
-                        "color": "orange",
-                        "index": 9
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "displayName",
-                "value": "Réplicas"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "wideLayout": false,
-        "text": {
-          "titleSize": 13,
-          "valueSize": 21
-        }
-      },
-      "description": "Sondas HTTPS pelo b760i. Réplicas compara tarefas em execução e desejadas. N/D indica ausência de dados."
-    },
-    {
       "id": 230,
       "type": "stat",
       "title": "b760i   ·   Manager",
       "gridPos": {
         "x": 0,
-        "y": 3,
+        "y": 0,
         "w": 12,
         "h": 3
       },
@@ -724,7 +357,7 @@
       "title": "x570   ·   Worker",
       "gridPos": {
         "x": 12,
-        "y": 3,
+        "y": 0,
         "w": 12,
         "h": 3
       },
@@ -1061,7 +694,7 @@
       "title": "b760i   ·   Recursos",
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 3,
         "w": 12,
         "h": 3
       },
@@ -1400,7 +1033,7 @@
       "title": "x570   ·   Recursos",
       "gridPos": {
         "x": 12,
-        "y": 6,
+        "y": 3,
         "w": 12,
         "h": 3
       },
@@ -1739,7 +1372,7 @@
       "title": "b760i   ·   Armazenamento",
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 6,
         "w": 12,
         "h": 3
       },
@@ -2082,7 +1715,7 @@
       "title": "x570   ·   Discos e GPU",
       "gridPos": {
         "x": 12,
-        "y": 9,
+        "y": 6,
         "w": 12,
         "h": 3
       },
@@ -2411,7 +2044,7 @@
       "title": "b760i   ·   Uso de recursos",
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 9,
         "w": 12,
         "h": 7
       },
@@ -2477,7 +2110,7 @@
       "title": "x570   ·   Uso de recursos",
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 9,
         "w": 12,
         "h": 7
       },
@@ -2543,7 +2176,7 @@
       "title": "b760i   ·   Carga e tráfego",
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 16,
         "w": 12,
         "h": 3
       },
@@ -2866,7 +2499,7 @@
       "title": "x570   ·   Carga e tráfego",
       "gridPos": {
         "x": 12,
-        "y": 19,
+        "y": 16,
         "w": 12,
         "h": 3
       },
@@ -3189,7 +2822,7 @@
       "title": "b760i   ·   Pressão de recursos · PSI",
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 19,
         "w": 12,
         "h": 7
       },
@@ -3256,7 +2889,7 @@
       "title": "x570   ·   Pressão de recursos · PSI",
       "gridPos": {
         "x": 12,
-        "y": 22,
+        "y": 19,
         "w": 12,
         "h": 7
       },
@@ -3323,7 +2956,7 @@
       "title": "b760i   ·   Rede física",
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 26,
         "w": 12,
         "h": 7
       },
@@ -3373,7 +3006,7 @@
       "title": "x570   ·   Rede física",
       "gridPos": {
         "x": 12,
-        "y": 29,
+        "y": 26,
         "w": 12,
         "h": 7
       },
@@ -3423,7 +3056,7 @@
       "title": "b760i   ·   Erros e descartes em 5 min",
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 33,
         "w": 12,
         "h": 7
       },
@@ -3481,7 +3114,7 @@
       "title": "x570   ·   Erros e descartes em 5 min",
       "gridPos": {
         "x": 12,
-        "y": 36,
+        "y": 33,
         "w": 12,
         "h": 7
       },
@@ -3534,112 +3167,12 @@
       }
     },
     {
-      "id": 250,
-      "type": "timeseries",
-      "title": "HTTPS · duração via b760i",
-      "gridPos": {
-        "x": 0,
-        "y": 43,
-        "w": 12,
-        "h": 8
-      },
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "central_https_duration_seconds",
-          "legendFormat": "{{app}}",
-          "instant": false,
-          "range": true,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "min": 0,
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never",
-            "spanNulls": false
-          },
-          "decimals": 2
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 251,
-      "type": "timeseries",
-      "title": "Swarm · tarefas faltantes",
-      "gridPos": {
-        "x": 12,
-        "y": 43,
-        "w": 12,
-        "h": 8
-      },
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "mimir"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(clamp_min(central_tasks_desired - central_tasks_running,0))",
-          "legendFormat": "Total em falta",
-          "instant": false,
-          "range": true,
-          "interval": "30s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never",
-            "spanNulls": false
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
       "id": 35,
       "type": "row",
       "title": "Recursos e disco · $host",
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 40,
         "w": 24,
         "h": 1
       },
@@ -3651,7 +3184,7 @@
           "title": "CPU e espera por I/O",
           "gridPos": {
             "x": 0,
-            "y": 52,
+            "y": 41,
             "w": 12,
             "h": 7
           },
@@ -3709,7 +3242,7 @@
           "title": "RAM e swap",
           "gridPos": {
             "x": 12,
-            "y": 52,
+            "y": 41,
             "w": 12,
             "h": 7
           },
@@ -3770,7 +3303,7 @@
           "title": "Uso do volume do sistema",
           "gridPos": {
             "x": 0,
-            "y": 59,
+            "y": 48,
             "w": 6,
             "h": 6
           },
@@ -3830,7 +3363,7 @@
           "title": "Leitura e escrita por dispositivo",
           "gridPos": {
             "x": 6,
-            "y": 59,
+            "y": 48,
             "w": 18,
             "h": 6
           },
@@ -3888,7 +3421,7 @@
       "title": "Contêineres · $host",
       "gridPos": {
         "x": 0,
-        "y": 52,
+        "y": 41,
         "w": 24,
         "h": 1
       },
@@ -3900,7 +3433,7 @@
           "title": "Containers com maior uso de CPU",
           "gridPos": {
             "x": 0,
-            "y": 53,
+            "y": 42,
             "w": 12,
             "h": 10
           },
@@ -3950,7 +3483,7 @@
           "title": "Containers com maior uso de RAM",
           "gridPos": {
             "x": 12,
-            "y": 53,
+            "y": 42,
             "w": 12,
             "h": 10
           },
@@ -4002,7 +3535,7 @@
       "title": "NVIDIA · x570",
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 42,
         "w": 24,
         "h": 1
       },
@@ -4014,7 +3547,7 @@
           "title": "Uso por GPU",
           "gridPos": {
             "x": 0,
-            "y": 54,
+            "y": 43,
             "w": 12,
             "h": 4
           },
@@ -4057,7 +3590,7 @@
           "title": "VRAM em uso",
           "gridPos": {
             "x": 12,
-            "y": 54,
+            "y": 43,
             "w": 12,
             "h": 4
           },
@@ -4100,7 +3633,7 @@
           "title": "Utilização da GPU",
           "gridPos": {
             "x": 0,
-            "y": 58,
+            "y": 47,
             "w": 12,
             "h": 7
           },
@@ -4148,7 +3681,7 @@
           "title": "VRAM",
           "gridPos": {
             "x": 12,
-            "y": 58,
+            "y": 47,
             "w": 12,
             "h": 7
           },
@@ -4202,7 +3735,7 @@
           "title": "Temperatura da GPU",
           "gridPos": {
             "x": 0,
-            "y": 65,
+            "y": 54,
             "w": 12,
             "h": 7
           },
@@ -4248,7 +3781,7 @@
           "title": "Consumo da GPU",
           "gridPos": {
             "x": 12,
-            "y": 65,
+            "y": 54,
             "w": 12,
             "h": 7
           },
@@ -4298,7 +3831,7 @@
       "title": "ZFS · b760i",
       "gridPos": {
         "x": 0,
-        "y": 54,
+        "y": 43,
         "w": 24,
         "h": 1
       },
@@ -4310,7 +3843,7 @@
           "title": "Coleta ZFS",
           "gridPos": {
             "x": 0,
-            "y": 55,
+            "y": 44,
             "w": 6,
             "h": 4
           },
@@ -4370,7 +3903,7 @@
           "title": "Estado dos pools",
           "gridPos": {
             "x": 6,
-            "y": 55,
+            "y": 44,
             "w": 18,
             "h": 4
           },
@@ -4455,7 +3988,7 @@
           "title": "Ocupação por pool",
           "gridPos": {
             "x": 0,
-            "y": 59,
+            "y": 48,
             "w": 10,
             "h": 7
           },
@@ -4503,7 +4036,7 @@
           "title": "Capacidade por pool",
           "gridPos": {
             "x": 10,
-            "y": 59,
+            "y": 48,
             "w": 14,
             "h": 7
           },
@@ -4565,7 +4098,7 @@
           "title": "Erros de dados conhecidos",
           "gridPos": {
             "x": 0,
-            "y": 66,
+            "y": 55,
             "w": 8,
             "h": 4
           },
@@ -4609,7 +4142,7 @@
           "title": "Estado por vdev",
           "gridPos": {
             "x": 8,
-            "y": 66,
+            "y": 55,
             "w": 16,
             "h": 4
           },
@@ -4652,7 +4185,7 @@
           "title": "Erros de leitura, escrita e checksum por vdev",
           "gridPos": {
             "x": 0,
-            "y": 70,
+            "y": 59,
             "w": 24,
             "h": 7
           },
@@ -4700,7 +4233,7 @@
           "title": "Estado de scrub ou resilver",
           "gridPos": {
             "x": 0,
-            "y": 77,
+            "y": 66,
             "w": 8,
             "h": 4
           },
@@ -4743,7 +4276,7 @@
           "title": "Erros da última verificação",
           "gridPos": {
             "x": 8,
-            "y": 77,
+            "y": 66,
             "w": 8,
             "h": 4
           },
@@ -4786,7 +4319,7 @@
           "title": "Verificação concluída há",
           "gridPos": {
             "x": 16,
-            "y": 77,
+            "y": 66,
             "w": 8,
             "h": 4
           },
@@ -4832,7 +4365,7 @@
       "title": "SMART · $host",
       "gridPos": {
         "x": 0,
-        "y": 55,
+        "y": 44,
         "w": 24,
         "h": 1
       },
@@ -4844,7 +4377,7 @@
           "title": "Estado geral SMART",
           "gridPos": {
             "x": 0,
-            "y": 56,
+            "y": 45,
             "w": 12,
             "h": 5
           },
@@ -4905,7 +4438,7 @@
           "title": "Histórico de erros SMART",
           "gridPos": {
             "x": 12,
-            "y": 56,
+            "y": 45,
             "w": 12,
             "h": 5
           },
@@ -4976,7 +4509,7 @@
           "title": "Temperatura dos discos",
           "gridPos": {
             "x": 0,
-            "y": 61,
+            "y": 50,
             "w": 12,
             "h": 7
           },
@@ -5023,7 +4556,7 @@
           "title": "Setores realocados, pendentes ou incorrigíveis",
           "gridPos": {
             "x": 12,
-            "y": 61,
+            "y": 50,
             "w": 12,
             "h": 7
           },
@@ -5085,7 +4618,7 @@
           "title": "Vida útil consumida do NVMe",
           "gridPos": {
             "x": 0,
-            "y": 68,
+            "y": 57,
             "w": 12,
             "h": 7
           },
@@ -5132,7 +4665,7 @@
           "title": "Erros de mídia do NVMe",
           "gridPos": {
             "x": 12,
-            "y": 68,
+            "y": 57,
             "w": 12,
             "h": 7
           },
@@ -5178,10 +4711,10 @@
     {
       "id": 38,
       "type": "row",
-      "title": "Diagnóstico · $host",
+      "title": "Diagnóstico · $host e serviços",
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 45,
         "w": 24,
         "h": 1
       },
@@ -5193,7 +4726,7 @@
           "title": "Coleta",
           "gridPos": {
             "x": 0,
-            "y": 57,
+            "y": 46,
             "w": 18,
             "h": 4
           },
@@ -5254,7 +4787,7 @@
           "title": "Coleta NVIDIA · x570",
           "gridPos": {
             "x": 18,
-            "y": 57,
+            "y": 46,
             "w": 6,
             "h": 4
           },
@@ -5314,7 +4847,7 @@
           "title": "Temperaturas do host",
           "gridPos": {
             "x": 0,
-            "y": 61,
+            "y": 50,
             "w": 24,
             "h": 7
           },
@@ -5361,7 +4894,7 @@
           "title": "Swarm · tarefas faltantes por serviço",
           "gridPos": {
             "x": 0,
-            "y": 68,
+            "y": 57,
             "w": 24,
             "h": 10
           },
@@ -5391,6 +4924,473 @@
                 "spanNulls": false
               },
               "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 246,
+          "type": "stat",
+          "title": "Serviços via HTTPS e réplicas do Swarm",
+          "gridPos": {
+            "x": 0,
+            "y": 67,
+            "w": 24,
+            "h": 3
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "((central_https_success{app=\"grafana\"} and (time()-timestamp(central_https_success{app=\"grafana\"}) < 90)) or on() vector(2)) or on() vector(-1)",
+              "legendFormat": "Grafana",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "expr": "((central_https_success{app=\"litellm\"} and (time()-timestamp(central_https_success{app=\"litellm\"}) < 90)) or on() vector(2)) or on() vector(-1)",
+              "legendFormat": "LiteLLM",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            },
+            {
+              "refId": "C",
+              "expr": "((central_https_success{app=\"basalt\"} and (time()-timestamp(central_https_success{app=\"basalt\"}) < 90)) or on() vector(2)) or on() vector(-1)",
+              "legendFormat": "Basalt",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            },
+            {
+              "refId": "D",
+              "expr": "((min((central_tasks_running and (time()-timestamp(central_tasks_running) < 90)) >= bool (central_tasks_desired and (time()-timestamp(central_tasks_desired) < 90))) or on() vector(2))) or on() vector(-1)",
+              "legendFormat": "Réplicas",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "—",
+              "color": {
+                "mode": "thresholds"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "A"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "Sem dados"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "blue"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "FALHA",
+                            "color": "red",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "OK",
+                            "color": "green",
+                            "index": 1
+                          },
+                          "2": {
+                            "text": "N/D",
+                            "color": "orange",
+                            "index": 2
+                          },
+                          "-1": {
+                            "text": "N/D",
+                            "color": "orange",
+                            "index": 9
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Grafana"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "Sem dados"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "blue"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "FALHA",
+                            "color": "red",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "OK",
+                            "color": "green",
+                            "index": 1
+                          },
+                          "2": {
+                            "text": "N/D",
+                            "color": "orange",
+                            "index": 2
+                          },
+                          "-1": {
+                            "text": "N/D",
+                            "color": "orange",
+                            "index": 9
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "LiteLLM"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "Sem dados"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "blue"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "FALHA",
+                            "color": "red",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "OK",
+                            "color": "green",
+                            "index": 1
+                          },
+                          "2": {
+                            "text": "N/D",
+                            "color": "orange",
+                            "index": 2
+                          },
+                          "-1": {
+                            "text": "N/D",
+                            "color": "orange",
+                            "index": 9
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Basalt"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "D"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "Sem dados"
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "value": null,
+                          "color": "blue"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "DÉFICIT",
+                            "color": "red",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "OK",
+                            "color": "green",
+                            "index": 1
+                          },
+                          "2": {
+                            "text": "N/D",
+                            "color": "orange",
+                            "index": 2
+                          },
+                          "-1": {
+                            "text": "N/D",
+                            "color": "orange",
+                            "index": 9
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Réplicas"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name",
+            "justifyMode": "center",
+            "orientation": "vertical",
+            "wideLayout": false,
+            "text": {
+              "titleSize": 13,
+              "valueSize": 21
+            }
+          },
+          "description": "Sondas HTTPS pelo b760i. Réplicas compara tarefas em execução e desejadas. N/D indica ausência de dados."
+        },
+        {
+          "id": 250,
+          "type": "timeseries",
+          "title": "HTTPS · duração via b760i",
+          "gridPos": {
+            "x": 0,
+            "y": 70,
+            "w": 12,
+            "h": 8
+          },
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "central_https_duration_seconds",
+              "legendFormat": "{{app}}",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              },
+              "decimals": 2
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 251,
+          "type": "timeseries",
+          "title": "Swarm · tarefas faltantes",
+          "gridPos": {
+            "x": 12,
+            "y": 70,
+            "w": 12,
+            "h": 8
+          },
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(clamp_min(central_tasks_desired - central_tasks_running,0))",
+              "legendFormat": "Total em falta",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 8,
+                "showPoints": "never",
+                "spanNulls": false
+              },
+              "decimals": 0
             },
             "overrides": []
           },
@@ -5460,5 +5460,5 @@
       }
     ]
   },
-  "version": 5
+  "version": 6
 }
