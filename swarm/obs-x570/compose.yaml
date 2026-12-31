@@ -20,35 +20,13 @@ services:
     - SYS_ADMIN
     security_opt:
     - no-new-privileges:true
-    - label=disable
+    - label=type:homelab_smart.process
     restart: unless-stopped
     networks:
       obs-metrics:
         aliases:
         - x570-host-smart
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.55.1
-    cpus: 0.5
-    mem_limit: 256m
-    command:
-    - --docker_only=true
-    - --disable_metrics=disk,memory_numa,tcp,udp,advtcp,sched,process,hugetlb,referenced_memory,cpu_topology,resctrl,cpuset
-    volumes:
-    - /:/rootfs:ro
-    - /var/run/docker.sock:/var/run/docker.sock:ro
-    - /sys:/sys:ro
-    - /var/lib/docker:/var/lib/docker:ro
-    - /dev/disk:/dev/disk:ro
-    - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
-    restart: unless-stopped
-    networks:
-      obs-metrics:
-        aliases:
-        - x570-cadvisor
-    security_opt:
-    - no-new-privileges:true
-    - label=disable
-    read_only: true
+
 networks:
   obs-metrics:
     external: true

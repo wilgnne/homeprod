@@ -1,0 +1,13 @@
+(block homelab_smart
+ (type process)
+ (roletype system_r process)
+ (typeattributeset domain (process))
+ (typeattributeset container_domain (process))
+ (typeattributeset svirt_sandbox_domain (process))
+ (typeattributeset mcs_constrained_type (process))
+ (typeattributeset sandbox_net_domain (process))
+ (allow container_runtime_t process (key (create link read search setattr view write)))
+ (allow process fixed_disk_device_t (blk_file (read open getattr ioctl)))
+ (allow process fixed_disk_device_t (chr_file (read open getattr ioctl)))
+ (allow process process (capability (sys_rawio sys_admin)))
+)
