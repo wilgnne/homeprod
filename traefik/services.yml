@@ -1,5 +1,17 @@
 http:
   routers:
+
+    basalt-api-swarm:
+      rule: "Host(`basalt.lab.wilgnne.dev`) && PathPrefix(`/v1/`)"
+      entryPoints: [websecure]
+      service: basalt-api-swarm
+      tls: {}
+    basalt-web-swarm:
+      rule: "Host(`basalt.lab.wilgnne.dev`)"
+      priority: 1
+      entryPoints: [websecure]
+      service: basalt-web-swarm
+      tls: {}
     cockpit:
       rule: "Host(`cockpit.lab.wilgnne.dev`)"
       entryPoints:
@@ -8,6 +20,15 @@ http:
       tls: {}
 
   services:
+
+    basalt-api-swarm:
+      loadBalancer:
+        servers:
+          - url: "http://basalt_basalt:8080"
+    basalt-web-swarm:
+      loadBalancer:
+        servers:
+          - url: "http://basalt_console:8080"
     cockpit:
       loadBalancer:
         serversTransport: cockpit-transport

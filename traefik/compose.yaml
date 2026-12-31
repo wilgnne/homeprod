@@ -53,6 +53,7 @@ services:
     networks:
       - proxy
       - android
+      - basalt-internal
     extra_hosts:
       - "host.docker.internal:host-gateway"  # resolve o IP do host a partir do container
     labels:
@@ -90,6 +91,8 @@ volumes:
   traefik_certs:
 
 networks:
+  basalt-internal:
+    external: true
   proxy:
     external: true
     name: proxy
