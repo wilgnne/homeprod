@@ -48,6 +48,8 @@ ruler:
   rule_path: /data/ruler
 
 limits:
+  # Single Mimir instance with two CPUs. Limit fan-out on dashboard refresh.
+  query_sharding_total_shards: 2
   out_of_order_time_window: 5m
   compactor_blocks_retention_period: 30d
 
