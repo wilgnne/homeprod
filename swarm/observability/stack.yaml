@@ -8,6 +8,8 @@ services:
     - --path.sysfs=/host/sys
     - --collector.disable-defaults
     - --collector.cpu
+    - --collector.loadavg
+    - --collector.pressure
     - --collector.diskstats
     - --collector.filesystem
     - --collector.filesystem.mount-points-include=^(/|/var)$$
@@ -283,7 +285,62 @@ services:
     configs:
     - source: configs-discover-py
       target: /discover.py
+  physical:
+    image: python:3.14.11-alpine
+    hostname: '{{.Node.Hostname}}'
+    user: "65534:65534"
+    command: ["python", "-B", "/central.py", "physical"]
+    read_only: true
+    cap_drop: [ALL]
+    volumes:
+    - /sys:/host/sys:ro
+    configs:
+    - source: central-py
+      target: /central.py
+    networks: [obs-metrics]
+    deploy:
+      mode: global
+      resources:
+        limits:
+          memory: 64m
+  central:
+    image: python:3.14.11-alpine
+    user: "65534:65534"
+    command: ["python", "-B", "/central.py", "control"]
+    read_only: true
+    cap_drop: [ALL]
+    configs:
+    - source: central-py
+      target: /central.py
+    networks: [backend, engine-private]
+    deploy:
+      placement:
+        constraints: [node.hostname == b760i]
+      resources:
+        limits:
+          memory: 96m
+  docker-read:
+    image: haproxy:3.2-alpine@sha256:8599e41b8a250dbec0e12c70f3a824cd3e447354aacc0083c27cfbec8cd0bcf5
+    user: "65534:984"
+    entrypoint: ["haproxy", "-db", "-f", "/docker-read.cfg"]
+    read_only: true
+    cap_drop: [ALL]
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    configs:
+    - source: docker-read-cfg
+      target: /docker-read.cfg
+    networks: [engine-private]
+    deploy:
+      placement:
+        constraints: [node.hostname == b760i]
+      resources:
+        limits:
+          memory: 64m
 networks:
+  engine-private:
+    driver: overlay
+    internal: true
   obs-metrics:
     external: true
   obs-ingress:
@@ -307,3 +364,7 @@ configs:
     file: ./dashboards/host-health.json
   configs-discover-py:
     file: ./configs/discover.py
+  central-py:
+    file: ./configs/central.py
+  docker-read-cfg:
+    file: ./configs/docker-read.cfg

@@ -22,6 +22,21 @@ receivers:
           - mimir:8080
           - loki:3100
           - tempo:3200
+      - job_name: physical
+        scrape_interval: 30s
+        http_sd_configs:
+        - url: http://observability_discovery:8090/physical
+          refresh_interval: 30s
+      - job_name: central-https
+        metrics_path: /https
+        scrape_interval: 30s
+        static_configs:
+        - targets: [central:8091]
+      - job_name: central-swarm
+        metrics_path: /swarm
+        scrape_interval: 30s
+        static_configs:
+        - targets: [central:8091]
       - job_name: host-node
         scrape_interval: 30s
         http_sd_configs:

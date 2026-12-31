@@ -1,7 +1,7 @@
 """Resolve each global task on the metrics overlay, without Docker socket access."""
 from http.server import BaseHTTPRequestHandler,HTTPServer
 import json,re,socket,urllib.request
-ports={'host-node':9100,'cadvisor':8080,'host-gpu':9835}
+ports={'physical':8091,'host-node':9100,'cadvisor':8080,'host-gpu':9835}
 def tasks(name):
     service='observability_'+name
     try: addresses=socket.gethostbyname_ex('tasks.'+service)[2]
@@ -24,7 +24,7 @@ def targets(name):
             match=re.search(r'^node_uname_info\{[^}]*nodename="([^"]+)"',text,re.M)
             if match:names[node]=match.group(1)
         except OSError:pass
-    return [{'targets':[addr],'labels':{'host':names[node],'instance':names[node]}} for node,addr in tasks(name).items() if node in names]
+    return [{'targets':[addr],'labels':{'host':names[node],'instance':names[node]}} for node,addr in tasks(name).items() if names.get(node) in ('b760i','x570')]
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         name=self.path.lstrip('/')
