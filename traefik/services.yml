@@ -1,9 +1,15 @@
 http:
   routers:
-    litellm-test:
-      rule: "Host(`litellm.lab.wilgnne.dev`) && ((Method(`GET`) && Path(`/v1/models`)) || (Method(`POST`) && Path(`/v1/chat/completions`)))"
+    litellm-root:
+      rule: "Host(`litellm.lab.wilgnne.dev`) && Path(`/`) && (Method(`GET`) || Method(`HEAD`))"
       entryPoints: [websecure]
-      service: litellm-test
+      middlewares: [litellm-to-ui]
+      service: litellm
+      tls: {}
+    litellm:
+      rule: "Host(`litellm.lab.wilgnne.dev`)"
+      entryPoints: [websecure]
+      service: litellm
       tls: {}
 
     basalt-direct:
@@ -18,8 +24,15 @@ http:
       service: cockpit
       tls: {}
 
+  middlewares:
+    litellm-to-ui:
+      redirectRegex:
+        regex: '^https://litellm[.]lab[.]wilgnne[.]dev(:443)?/([?].*)?$'
+        replacement: 'https://litellm.lab.wilgnne.dev/ui/${2}'
+        permanent: false
+
   services:
-    litellm-test:
+    litellm:
       loadBalancer:
         servers:
           - url: "http://litellm_gateway:4000"
