@@ -31,7 +31,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(((central_node_ready{host=\"b760i\"} and (time()-timestamp(central_node_ready{host=\"b760i\"}) < 90)) * (3 - 2 * (central_node_active{host=\"b760i\"} and (time()-timestamp(central_node_active{host=\"b760i\"}) < 90)))) or vector(2))",
+          "expr": "(((central_node_ready{host=\"b760i\"} and (time()-timestamp(central_node_ready{host=\"b760i\"}) < 90)) * (3 - 2 * (central_node_active{host=\"b760i\"} and (time()-timestamp(central_node_active{host=\"b760i\"}) < 90)))) or on() vector(2))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -116,7 +116,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(central_https_success{app=\"grafana\"} and (time()-timestamp(central_https_success{app=\"grafana\"}) < 90)) or vector(2)",
+          "expr": "(central_https_success{app=\"grafana\"} and (time()-timestamp(central_https_success{app=\"grafana\"}) < 90)) or on() vector(2)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -196,7 +196,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(central_https_success{app=\"litellm\"} and (time()-timestamp(central_https_success{app=\"litellm\"}) < 90)) or vector(2)",
+          "expr": "(central_https_success{app=\"litellm\"} and (time()-timestamp(central_https_success{app=\"litellm\"}) < 90)) or on() vector(2)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -276,7 +276,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(((central_node_ready{host=\"x570\"} and (time()-timestamp(central_node_ready{host=\"x570\"}) < 90)) * (3 - 2 * (central_node_active{host=\"x570\"} and (time()-timestamp(central_node_active{host=\"x570\"}) < 90)))) or vector(2))",
+          "expr": "(((central_node_ready{host=\"x570\"} and (time()-timestamp(central_node_ready{host=\"x570\"}) < 90)) * (3 - 2 * (central_node_active{host=\"x570\"} and (time()-timestamp(central_node_active{host=\"x570\"}) < 90)))) or on() vector(2))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -361,7 +361,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(central_https_success{app=\"basalt\"} and (time()-timestamp(central_https_success{app=\"basalt\"}) < 90)) or vector(2)",
+          "expr": "(central_https_success{app=\"basalt\"} and (time()-timestamp(central_https_success{app=\"basalt\"}) < 90)) or on() vector(2)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -441,7 +441,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(min((central_tasks_running and (time()-timestamp(central_tasks_running) < 90)) >= bool (central_tasks_desired and (time()-timestamp(central_tasks_desired) < 90))) or vector(2))",
+          "expr": "(min((central_tasks_running and (time()-timestamp(central_tasks_running) < 90)) >= bool (central_tasks_desired and (time()-timestamp(central_tasks_desired) < 90))) or on() vector(2))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4812,5 +4812,5 @@
       }
     ]
   },
-  "version": 3
+  "version": 4
 }
