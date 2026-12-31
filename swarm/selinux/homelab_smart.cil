@@ -7,6 +7,7 @@
  (typeattributeset mcs_constrained_type (process))
  (typeattributeset sandbox_net_domain (process))
  (allow container_runtime_t process (key (create link read search setattr view write)))
+ (allow process proc_t (file (getattr open read)))
  (allow process fixed_disk_device_t (blk_file (read open getattr ioctl)))
  (allow process fixed_disk_device_t (chr_file (read open getattr ioctl)))
  (allow process process (capability (sys_rawio sys_admin)))
