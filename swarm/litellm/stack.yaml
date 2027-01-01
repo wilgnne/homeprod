@@ -32,6 +32,7 @@ services:
         export PROXY_BASE_URL=https://litellm.lab.wilgnne.dev
         export GENERIC_CLIENT_ID=homelab-litellm
         export AUTO_REDIRECT_UI_LOGIN_TO_SSO=true
+        export STORE_MODEL_IN_DB=True
         export GENERIC_CLIENT_SECRET=$$(cat /run/secrets/litellm_oidc_v1)
         export GENERIC_AUTHORIZATION_ENDPOINT=https://auth.lab.wilgnne.dev/application/o/authorize/
         export GENERIC_TOKEN_ENDPOINT=https://auth.lab.wilgnne.dev/application/o/token/
