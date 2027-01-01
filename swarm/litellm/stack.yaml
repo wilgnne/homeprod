@@ -22,7 +22,7 @@ services:
       retries: 4
       start_period: 90s
     configs:
-      - source: config-v4
+      - source: config-v5
         target: /app/basalt.yaml
     secrets: [litellm-db,litellm-master,litellm-salt,basalt-api-key,litellm-ui-password,litellm_oidc_v1]
     entrypoint:
@@ -65,7 +65,7 @@ networks:
 volumes:
   pg: {}
 configs:
-  config-v4:
+  config-v5:
     file: ./config.yaml
 secrets:
   basalt-api-key:
