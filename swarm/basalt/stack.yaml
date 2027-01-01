@@ -2,6 +2,10 @@ version: '3.8'
 services:
   basalt:
     image: homeprod/basalt:0.7.3-cuda13-r1
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
     environment:
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
       NVIDIA_VISIBLE_DEVICES: all
