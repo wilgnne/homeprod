@@ -1,11 +1,25 @@
 model_list:
 - model_name: basalt/qwen4-35b-a3b
+  model_info:
+    mode: chat
+    max_input_tokens: 475136
+    max_output_tokens: 475136
+    supports_vision: true
+    supports_function_calling: true
+    supports_reasoning: true
   litellm_params:
     model: qwen4-35b-a3b
     api_base: http://basalt_basalt:8080/v1
     api_key: os.environ/BASALT_API_KEY
     custom_llm_provider: openai
 - model_name: basalt/inkling-2-mini
+  model_info:
+    mode: chat
+    max_input_tokens: 475136
+    max_output_tokens: 475136
+    supports_vision: true
+    supports_function_calling: true
+    supports_reasoning: true
   litellm_params:
     model: inkling-2-mini
     api_base: http://basalt_basalt:8080/v1
