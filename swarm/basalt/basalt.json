@@ -18,6 +18,22 @@
       "spec": 8
     },
     {
+      "model": "/models/Qwen4-35B-A3B-Abliterated-NVFP4.basalt",
+      "alias": "qwen4-35b-a3b-abliterated",
+      "gpu": 0,
+      "kv": "int8",
+      "kv-resident": 20480,
+      "max-context": 475136,
+      "max-running": 2,
+      "vision": "dynamic",
+      "idle-unload": 600,
+      "fit-max-tokens": true,
+      "ple-io": "ram",
+      "ple-inflight": 32,
+      "drafter": "mtp",
+      "spec": 8
+    },
+    {
       "model": "/models/Inkling-2-Mini-NVFP4-MX8.basalt",
       "alias": "inkling-2-mini",
       "gpu": 0,

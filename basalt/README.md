@@ -4,9 +4,11 @@ O Basalt mantém a API ativa com o modelo descarregado, carrega na primeira gera
 
 ## Modelos e armazenamento
 
-O worker `model-download` baixa os arquivos de `models.json` do Hugging Face para o volume `weights`, criado pelo Compose. O Basalt monta esse volume como somente leitura e inicia depois que o worker conclui. Os downloads reutilizam os arquivos no volume. Reserve cerca de 54 GB para os dois packs. O volume anterior `qwen4-bench-weights` pode continuar sendo usado pelos benchmarks.
+O worker `model-download` baixa os arquivos de `models.json` do Hugging Face para o volume `weights`, criado pelo Compose. O Basalt monta esse volume como somente leitura e inicia depois que o worker conclui. Os downloads reutilizam os arquivos no volume. Reserve cerca de 89 GB para os três packs. O volume anterior `qwen4-bench-weights` pode continuar sendo usado pelos benchmarks.
 
 Para adicionar um pack, registre o repositório, arquivo e revisão em `models.json` e adicione o caminho em `basalt.json`. Configure `HF_TOKEN` no ambiente do projeto se algum repositório exigir autenticação.
+
+A variante [Abliterated NVFP4](https://huggingface.co/Shockem/Qwen4-35B-A3B-Abliterated-NVFP4-Basalt) usa o ID `qwen4-35b-a3b-abliterated` no Basalt e `basalt/qwen4-35b-a3b-abliterated` no LiteLLM.
 
 O Inkling está disponível pelo ID `inkling-2-mini`, com contexto total de 475.136 tokens e até duas gerações simultâneas. O pack NVFP4-MX8 suporta texto e imagens.
 

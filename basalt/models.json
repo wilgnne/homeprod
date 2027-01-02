@@ -5,6 +5,11 @@
     "revision": "4fb875b2d5464e9e0db9071a43d78f9786720b03"
   },
   {
+    "repo_id": "Shockem/Qwen4-35B-A3B-Abliterated-NVFP4-Basalt",
+    "filename": "Qwen4-35B-A3B-Abliterated-NVFP4.basalt",
+    "revision": "7e622c9c3ccd5e838e897199985a0d3db26e3a40"
+  },
+  {
     "repo_id": "jesdga/Inkling-2-Mini-Basalt",
     "filename": "Inkling-2-Mini-NVFP4-MX8.basalt",
     "revision": "9a5ef396a53796613dac88d671324d4d987e349c"
